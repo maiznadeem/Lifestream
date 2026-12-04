@@ -116,6 +116,7 @@ public static class ApiSetup
         services.AddScoped<DemoSessionDenylist>();
         services.AddScoped<CurrentUser>();
         services.AddScoped<AuthService>();
+        services.AddScoped<RetentionPurge>();
         services.AddScoped<StaffService>();
         services.AddSingleton<PhotoProcessor>();
         services.AddSingleton<ClinicSchedule>();
