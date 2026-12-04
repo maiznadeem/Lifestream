@@ -25,6 +25,7 @@ public sealed class AuthService(
     DummyHash dummyHash,
     DemoSessionDenylist demoSessions,
     DemoDirectory demoDirectory,
+    RetentionPurge retention,
     IServiceProvider services)
 {
     private const int ConcurrencyRetries = 5;
@@ -313,6 +314,7 @@ public sealed class AuthService(
             ExpiresAtUtc = now.AddDays(jwtSettings.Value.RefreshTokenDays),
         });
         await db.SaveChangesAsync(ct);
+        await retention.RunIfDueAsync(ct); // old refresh tokens and audit rows, at most hourly, while the database is awake anyway
         var (access, expires) = tokens.CreateAccess(staffId, displayName, role, isDemo, fam);
         return new TokenResponse(access, secret, expires, TokenService.Session(staffId, displayName, role, isDemo, mustChangePassword));
     }

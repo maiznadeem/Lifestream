@@ -23,8 +23,8 @@ United States). Recommended default retention rule, which an operator may tighte
 |---|---|---|
 | Donor and patient personal details | While the person is an active donor or patient, plus 24 months after the last activity | Deleted or anonymised |
 | Donation and issue receipts, blood bag history | 10 years (traceability of blood products) | Personal details replaced by a code; the unit history stays |
-| Audit log | 12 months | Deleted |
-| Refresh tokens | Until they expire (at most 30 days) | Deleted |
+| Audit log | 12 months | Deleted (by the API, `RetentionPurge`) |
+| Refresh tokens | Until they expire, plus 30 days so a stolen copy that comes back still ends its session | Deleted (by the API, `RetentionPurge`) |
 
 ## 3. Deletion on request
 
@@ -32,7 +32,8 @@ United States). Recommended default retention rule, which an operator may tighte
   writing.
 - Deleting a donor or patient removes their personal fields. Receipts that must be kept for traceability keep only the
   blood type, quantity and dates.
-- Backups age out on the database's own retention schedule (14 days of point-in-time restore).
+- Backups age out on the database's own retention schedule (7 days of point-in-time restore, the most the free offer allows;
+  no long-term retention).
 
 ## 4. Review
 
