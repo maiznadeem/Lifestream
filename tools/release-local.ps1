@@ -8,7 +8,7 @@
   Lifestream-<version>-full.nupkg, RELEASES, releases.win.json and SHA256SUMS.txt.
 
   Order (each step is timed; the table is printed at the end and written to <work>/timings.json):
-    1. Checks. Refuses unless the working tree is clean, HEAD is the commit origin/master points at on GitHub, the version in
+    1. Checks. Refuses unless the working tree is clean, HEAD is the commit origin/main points at on GitHub, the version in
        Directory.Build.props equals -Version, CHANGELOG.md has a section for it, and neither the tag nor the release exists yet.
     2. Publishes the desktop app: self-contained, win-x64, ReadyToRun, -p:Version=<version>.
     3. Scans the publish folder and the publish log for credentials (tools/scan-artifacts.ps1, both scanners).
@@ -35,14 +35,14 @@
 
 .PARAMETER Version   The version to release, for example 2.1.1 (the tag is v2.1.1). A suffix (2.2.0-beta.1) makes a pre-release.
 .PARAMETER DryRun    Everything except tagging, creating the release and uploading.
-.PARAMETER RepoRoot  The checkout to release (default: the repository this script is in). HEAD may be a detached origin/master.
+.PARAMETER RepoRoot  The checkout to release (default: the repository this script is in). HEAD may be a detached origin/main.
 .PARAMETER Dotnet    The dotnet executable of the SDK global.json asks for (default: LIFESTREAM_DOTNET, else dotnet on PATH). Give the full
                      path when that SDK is not the first dotnet on PATH; the script calls it by path and does not change PATH.
 .PARAMETER WorkDir   Where the publish folder, the packages, the logs and the vpk tool go (default: lifestream-release in the temp folder).
                      Never inside the repository: the release needs a clean tree.
 .PARAMETER MaxCores  How many cores the script and its children may use (default 8).
 .PARAMETER DryRunAllowExistingTag   Test only, refused without -DryRun: goes on when the tag or the release already exists.
-.PARAMETER DryRunAllowOtherCommit   Test only, refused without -DryRun: goes on when HEAD is not origin/master.
+.PARAMETER DryRunAllowOtherCommit   Test only, refused without -DryRun: goes on when HEAD is not origin/main.
 
 .EXAMPLE  pwsh tools/release-local.ps1 -Version 2.1.1 -DryRun
 .EXAMPLE  pwsh tools/release-local.ps1 -Version 2.1.1
@@ -132,7 +132,7 @@ function Scan([string]$What, [string[]]$Path, [string]$Report) {
 Push-Location $root
 try {
     $sha = $null
-    Step 'Checks (clean tree, origin/master, version, changelog, tag)' {
+    Step 'Checks (clean tree, origin/main, version, changelog, tag)' {
         foreach ($tool in 'git', 'gh') { if (-not (Get-Command $tool -ErrorAction SilentlyContinue)) { throw "$tool is not on PATH" } }
         $found = Get-Command $Dotnet -ErrorAction SilentlyContinue
         if (-not $found) { throw "dotnet not found: '$Dotnet'. Pass -Dotnet <path of dotnet.exe>." }
@@ -145,12 +145,12 @@ try {
         if ($dirty.Count -gt 0) { throw "The working tree is not clean ($($dirty.Count) changed or untracked files). Commit or remove them first." }
         $script:sha = (Native 'git rev-parse' { git rev-parse HEAD } | Select-Object -First 1).Trim()
 
-        # What GitHub has now, asked directly: a stale local origin/master must not pass.
-        $remote = @(Native 'git ls-remote' { git ls-remote origin refs/heads/master "refs/tags/$tag" })
-        $master = ($remote | Where-Object { $_ -match '\srefs/heads/master$' } | Select-Object -First 1) -replace '\s.*$', ''
-        if (-not $master) { throw 'origin has no master branch (git ls-remote returned none).' }
-        if ($master -ne $script:sha) {
-            $message = "HEAD ($($script:sha.Substring(0, 7))) is not origin/master ($($master.Substring(0, 7))). A release is made from the commit that is on master."
+        # What GitHub has now, asked directly: a stale local origin/main must not pass.
+        $remote = @(Native 'git ls-remote' { git ls-remote origin refs/heads/main "refs/tags/$tag" })
+        $main = ($remote | Where-Object { $_ -match '\srefs/heads/main$' } | Select-Object -First 1) -replace '\s.*$', ''
+        if (-not $main) { throw 'origin has no main branch (git ls-remote returned none).' }
+        if ($main -ne $script:sha) {
+            $message = "HEAD ($($script:sha.Substring(0, 7))) is not origin/main ($($main.Substring(0, 7))). A release is made from the commit that is on main."
             if ($DryRunAllowOtherCommit) { Write-Host "   TEST OVERRIDE: $message" } else { throw $message }
         }
 
