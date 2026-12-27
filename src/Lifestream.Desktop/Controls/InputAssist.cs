@@ -36,3 +36,13 @@ public static class InputAssist
         }
     }
 }
+
+/// <summary>True when any of the bound values is true (a combo box's focus bar shows while it has the focus or its list is open).</summary>
+public sealed class AnyTrueConverter : System.Windows.Data.IMultiValueConverter
+{
+    /// <inheritdoc />
+    public object Convert(object[] values, Type targetType, object parameter, System.Globalization.CultureInfo culture) => values?.Any(v => v is true) == true;
+
+    /// <inheritdoc />
+    public object[] ConvertBack(object value, Type[] targetTypes, object parameter, System.Globalization.CultureInfo culture) => throw new NotSupportedException();
+}

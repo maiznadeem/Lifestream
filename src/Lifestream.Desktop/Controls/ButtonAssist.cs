@@ -24,9 +24,16 @@ public static class ButtonAssist
     public static readonly DependencyProperty PressedBackgroundProperty =
         DependencyProperty.RegisterAttached("PressedBackground", typeof(Brush), typeof(ButtonAssist), new FrameworkPropertyMetadata(null));
 
-    /// <summary>A 1 px edge drawn over the button (the primary variant's top sheen and bottom shade); null for none.</summary>
+    /// <summary>A 1 DIP inner top edge drawn over the button's fill (the primary variant's highlight, Brush.PrimaryEdge); null for none.</summary>
     public static readonly DependencyProperty SheenProperty =
         DependencyProperty.RegisterAttached("Sheen", typeof(Brush), typeof(ButtonAssist), new FrameworkPropertyMetadata(null));
+
+    /// <summary>
+    /// True for a button that glows (the primary variant): a ruby shape behind its fill casts a soft shadow in Color.PrimaryGlow that brightens on hover and
+    /// draws in when pressed. The shape holds no text, so the effect never renders the label. Never drawn while the button is disabled (unless busy).
+    /// </summary>
+    public static readonly DependencyProperty GlowProperty =
+        DependencyProperty.RegisterAttached("Glow", typeof(bool), typeof(ButtonAssist), new FrameworkPropertyMetadata(false));
 
     private static readonly DependencyPropertyKey HasLabelPropertyKey =
         DependencyProperty.RegisterAttachedReadOnly("HasLabel", typeof(bool), typeof(ButtonAssist), new FrameworkPropertyMetadata(true));
@@ -63,6 +70,10 @@ public static class ButtonAssist
     public static Brush? GetPressedBackground(DependencyObject element) => (Brush?)(element ?? throw new ArgumentNullException(nameof(element))).GetValue(PressedBackgroundProperty);
 
     public static void SetPressedBackground(DependencyObject element, Brush? value) => (element ?? throw new ArgumentNullException(nameof(element))).SetValue(PressedBackgroundProperty, value);
+
+    public static bool GetGlow(DependencyObject element) => (bool)(element ?? throw new ArgumentNullException(nameof(element))).GetValue(GlowProperty);
+
+    public static void SetGlow(DependencyObject element, bool value) => (element ?? throw new ArgumentNullException(nameof(element))).SetValue(GlowProperty, value);
 
     public static Brush? GetSheen(DependencyObject element) => (Brush?)(element ?? throw new ArgumentNullException(nameof(element))).GetValue(SheenProperty);
 
@@ -195,7 +206,8 @@ public sealed class ButtonHost : Grid
     protected override Size MeasureOverride(Size constraint)
     {
         var size = base.MeasureOverride(constraint);
-        if (TemplatedParent is not { } button || InternalChildren.OfType<ContentPresenter>().FirstOrDefault() is not { } content)
+        // The label presenter is the template part "Content" (it sits inside the face that is nudged when pressed).
+        if (TemplatedParent is not Control button || (button.Template?.FindName("Content", button) as ContentPresenter ?? InternalChildren.OfType<ContentPresenter>().FirstOrDefault()) is not { } content)
         {
             return size;
         }

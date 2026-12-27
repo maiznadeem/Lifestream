@@ -8,8 +8,9 @@
     <ResourceDictionary Source="/Lifestream;component/Theme/ScrollBars.xaml" />
   </ResourceDictionary.MergedDictionaries>
 
-  <!-- The table of direction A, "Ward". No outer border (a screen wraps the grid in a panel). Header: 38 tall on Layer2, 13 Medium Ink2, a sort chevron (13 px, turned for ascending) and a
-       1 px Stroke line under it. Rows: at least 44 tall, a 1 px Stroke line under each, Hover on hover, Selected with a 3 px SelectedBar inside the left edge when selected; never the system
+  <!-- The table of direction A, "Ward". No outer border (a screen wraps the grid in a panel). Header: 38 tall on Layer2, 13 Medium Ink2, a sort chevron in BrandText (13 px, turned for ascending) and a
+       1 px Stroke line under it. Rows: at least 44 tall, a 1 px Stroke line under each, Hover fading in (Motion.Fast) on hover, Selected with a 3 px SelectedBar (the
+       ruby, a lighter ruby in dark so it keeps 3:1 on Selected) inside the left edge when selected; never the system
        highlight, also when the grid has lost focus (the templates draw their own states and nothing reads the system colours). Cell padding: 16 left in the first column, 12 elsewhere
        (and 12 right), so a text cell (DataGrid.TextCell) carries no padding of its own. -->
   <Style x:Key="DataGrid.TextCell" TargetType="TextBlock">
@@ -49,14 +50,17 @@
       <Setter.Value>
         <ControlTemplate TargetType="DataGridColumnHeader">
           <Grid SnapsToDevicePixels="True">
-            <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{DynamicResource Brush.Stroke}" BorderThickness="0,0,0,1" />
+            <Border x:Name="Bd" Background="{TemplateBinding Background}" />
+            <!-- Hover fades in over Motion.Fast on a layer above the fill and under the 1 px line. -->
+            <Border x:Name="HoverLayer" Background="{DynamicResource Brush.Hover}" Opacity="0" IsHitTestVisible="False" />
+            <Border x:Name="Line" BorderBrush="{DynamicResource Brush.Stroke}" BorderThickness="0,0,0,1" IsHitTestVisible="False" />
             <Grid Margin="{TemplateBinding Padding}">
               <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
               </Grid.ColumnDefinitions>
               <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" TextElement.Foreground="{TemplateBinding Foreground}" />
-              <controls:Icon x:Name="SortGlyph" Grid.Column="1" Kind="Chevd" Size="13" Foreground="{DynamicResource Brush.Ink}" VerticalAlignment="Center" Margin="{DynamicResource Inset.L6}"
+              <controls:Icon x:Name="SortGlyph" Grid.Column="1" Kind="Chevd" Size="13" Foreground="{DynamicResource Brush.BrandText}" VerticalAlignment="Center" Margin="{DynamicResource Inset.L6}"
                              RenderTransformOrigin="0.5,0.5" Visibility="Collapsed" />
             </Grid>
             <controls:CrispBorder x:Name="FocusRing" Margin="{DynamicResource Pad.2}" CornerRadius="{StaticResource Radius.Small}" BorderThickness="{StaticResource Thickness.FocusRing}"
@@ -74,8 +78,24 @@
             <Trigger Property="SortDirection" Value="Descending">
               <Setter TargetName="SortGlyph" Property="Visibility" Value="Visible" />
             </Trigger>
+            <Trigger Property="SortDirection" Value="{x:Null}">
+              <Setter TargetName="SortGlyph" Property="Foreground" Value="{DynamicResource Brush.Ink}" />
+            </Trigger>
             <Trigger Property="IsMouseOver" Value="True">
-              <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Brush.Hover}" />
+              <Trigger.EnterActions>
+                <BeginStoryboard>
+                  <Storyboard>
+                    <DoubleAnimation Storyboard.TargetName="HoverLayer" Storyboard.TargetProperty="Opacity" To="1" Duration="{StaticResource Motion.Fast}" />
+                  </Storyboard>
+                </BeginStoryboard>
+              </Trigger.EnterActions>
+              <Trigger.ExitActions>
+                <BeginStoryboard>
+                  <Storyboard>
+                    <DoubleAnimation Storyboard.TargetName="HoverLayer" Storyboard.TargetProperty="Opacity" To="0" Duration="{StaticResource Motion.Fast}" />
+                  </Storyboard>
+                </BeginStoryboard>
+              </Trigger.ExitActions>
             </Trigger>
             <Trigger Property="controls:FocusAssist.ShowRing" Value="True">
               <Setter TargetName="FocusRing" Property="Visibility" Value="Visible" />
@@ -136,6 +156,8 @@
           <!-- The separator is drawn over the row's last pixel row, so a row is exactly Height.Row (44) tall, line included. -->
           <Border x:Name="RowBorder" Background="{TemplateBinding Background}" SnapsToDevicePixels="True">
             <Grid>
+              <!-- Hover fades in over Motion.Fast on a layer of its own (the selected fill hides it). -->
+              <Border x:Name="HoverLayer" Background="{DynamicResource Brush.Hover}" Opacity="0" IsHitTestVisible="False" />
               <SelectiveScrollingGrid>
                 <SelectiveScrollingGrid.ColumnDefinitions>
                   <ColumnDefinition Width="Auto" />
@@ -150,10 +172,24 @@
           </Border>
           <ControlTemplate.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
-              <Setter TargetName="RowBorder" Property="Background" Value="{DynamicResource Brush.Hover}" />
+              <Trigger.EnterActions>
+                <BeginStoryboard>
+                  <Storyboard>
+                    <DoubleAnimation Storyboard.TargetName="HoverLayer" Storyboard.TargetProperty="Opacity" To="1" Duration="{StaticResource Motion.Fast}" />
+                  </Storyboard>
+                </BeginStoryboard>
+              </Trigger.EnterActions>
+              <Trigger.ExitActions>
+                <BeginStoryboard>
+                  <Storyboard>
+                    <DoubleAnimation Storyboard.TargetName="HoverLayer" Storyboard.TargetProperty="Opacity" To="0" Duration="{StaticResource Motion.Fast}" />
+                  </Storyboard>
+                </BeginStoryboard>
+              </Trigger.ExitActions>
             </Trigger>
             <Trigger Property="IsSelected" Value="True">
               <Setter TargetName="RowBorder" Property="Background" Value="{DynamicResource Brush.Selected}" />
+              <Setter TargetName="HoverLayer" Property="Visibility" Value="Collapsed" />
               <Setter TargetName="SelectedBar" Property="Visibility" Value="Visible" />
             </Trigger>
           </ControlTemplate.Triggers>

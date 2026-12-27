@@ -1,6 +1,7 @@
 <ResourceDictionary xmlns:controls="clr-namespace:Lifestream.Desktop.Controls" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                    xmlns:assist="clr-namespace:Lifestream.Desktop.Controls">
+                    xmlns:assist="clr-namespace:Lifestream.Desktop.Controls"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime">
   <ResourceDictionary.MergedDictionaries>
     <ResourceDictionary Source="/Lifestream;component/Theme/Tokens.xaml" />
     <ResourceDictionary Source="/Lifestream;component/Theme/Motion.xaml" />
@@ -17,7 +18,11 @@
          Tab.Option + Tabs.Strip ................................... the same look from RadioButtons for a page header: <Border Style="Tabs.Strip"><StackPanel Orientation="Horizontal" Margin="{DynamicResource Inset.BN1}"> RadioButtons
                                                                     with Style="Tab.Option" and one GroupName (the -1 lets the 2 px bar of the selected tab cover the strip's line) -->
 
-  <!-- Radio button: an 18 px circle, a Stroke2 ring; selected: a Primary ring with an 8 px Primary dot. The label is 13 px Ink2 with an 8 px gap. -->
+  <!-- A radio dot pops in from this scale to 1 (Ease.Pop); a selected segment grows in from Selection.SegmentFrom. -->
+  <sys:Double x:Key="Selection.PopFrom">0.6</sys:Double>
+  <sys:Double x:Key="Selection.SegmentFrom">0.92</sys:Double>
+
+  <!-- Radio button: an 18 px circle, a Stroke2 ring; selected: a Brand ring with an 8 px Brand dot that pops in. The label is 13 px Ink2 with an 8 px gap. -->
   <Style x:Key="RadioButton.Lifestream" TargetType="RadioButton">
     <Setter Property="FontFamily" Value="{DynamicResource Font.Family}" />
     <Setter Property="FontSize" Value="{StaticResource FontSize.Label}" />
@@ -35,8 +40,12 @@
             <Grid VerticalAlignment="Center">
               <controls:CrispBorder x:Name="Ring" Width="18" Height="18" BorderThickness="1" BorderBrush="{DynamicResource Brush.Stroke2}"
                       Background="{DynamicResource Brush.Layer}" CornerRadius="{DynamicResource Radius.9}">
-                <Border x:Name="Dot" Width="8" Height="8" CornerRadius="{DynamicResource Radius.4}" Background="{DynamicResource Brush.Primary}"
-                        HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed" />
+                <Border x:Name="Dot" Width="8" Height="8" CornerRadius="{DynamicResource Radius.4}" Background="{DynamicResource Brush.Brand}"
+                        HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed" RenderTransformOrigin="0.5,0.5">
+                  <Border.RenderTransform>
+                    <ScaleTransform x:Name="DotScale" ScaleX="1" ScaleY="1" />
+                  </Border.RenderTransform>
+                </Border>
               </controls:CrispBorder>
               <controls:CrispBorder x:Name="FocusRing" Margin="{DynamicResource Inset.Neg4}" CornerRadius="{DynamicResource Radius.13}" BorderThickness="{StaticResource Thickness.FocusRing}"
                       BorderBrush="{DynamicResource Brush.Focus}" Visibility="Collapsed" IsHitTestVisible="False" />
@@ -55,9 +64,19 @@
               <Setter TargetName="Ring" Property="Background" Value="{DynamicResource Brush.Selected}" />
             </Trigger>
             <Trigger Property="IsChecked" Value="True">
-              <Setter TargetName="Ring" Property="BorderBrush" Value="{DynamicResource Brush.Primary}" />
+              <Setter TargetName="Ring" Property="BorderBrush" Value="{DynamicResource Brush.Brand}" />
               <Setter TargetName="Ring" Property="BorderThickness" Value="2" />
               <Setter TargetName="Dot" Property="Visibility" Value="Visible" />
+              <Trigger.EnterActions>
+                <BeginStoryboard>
+                  <Storyboard>
+                    <DoubleAnimation Storyboard.TargetName="DotScale" Storyboard.TargetProperty="ScaleX" From="{StaticResource Selection.PopFrom}" To="1" Duration="{StaticResource Motion.Standard}"
+                                     EasingFunction="{StaticResource Ease.Pop}" FillBehavior="Stop" />
+                    <DoubleAnimation Storyboard.TargetName="DotScale" Storyboard.TargetProperty="ScaleY" From="{StaticResource Selection.PopFrom}" To="1" Duration="{StaticResource Motion.Standard}"
+                                     EasingFunction="{StaticResource Ease.Pop}" FillBehavior="Stop" />
+                  </Storyboard>
+                </BeginStoryboard>
+              </Trigger.EnterActions>
             </Trigger>
             <Trigger Property="assist:FocusAssist.ShowRing" Value="True">
               <Setter TargetName="FocusRing" Property="Visibility" Value="Visible" />
@@ -75,8 +94,8 @@
   </Style>
   <Style TargetType="RadioButton" BasedOn="{StaticResource RadioButton.Lifestream}" />
 
-  <!-- Toggle switch (a CheckBox): a 40 x 20 track, radius 10. Off: Layer with a 1 px StrokeStrong border and a 12 px Ink2 knob at the left. On: a Primary track with a 12 px OnPrimary
-       knob at the right. The knob slides over Motion.Fast. -->
+  <!-- Toggle switch (a CheckBox): a 40 x 20 track, radius 10. Off: Layer with a 1 px StrokeStrong border and a 12 px Ink2 knob at the left. On: a Brand track with a 12 px OnBrand
+       knob at the right. The knob slides over Motion.Standard with Ease.Emphasized while the Brand fill fades in. -->
   <Style x:Key="ToggleSwitch" TargetType="CheckBox">
     <Setter Property="FontFamily" Value="{DynamicResource Font.Family}" />
     <Setter Property="FontSize" Value="{StaticResource FontSize.Label}" />
@@ -93,6 +112,8 @@
             </Grid.ColumnDefinitions>
             <Grid Width="40" Height="20" VerticalAlignment="Center">
               <controls:CrispBorder x:Name="Track" BorderThickness="1" BorderBrush="{DynamicResource Brush.StrokeStrong}" Background="{DynamicResource Brush.Layer}" CornerRadius="{DynamicResource Radius.10}" />
+              <!-- The Brand fill of the track fades in as the knob slides (Motion.Standard, Ease.Emphasized). -->
+              <Border x:Name="TrackFill" Background="{DynamicResource Brush.Brand}" CornerRadius="{DynamicResource Radius.10}" Opacity="0" IsHitTestVisible="False" />
               <Border x:Name="Knob" Width="12" Height="12" CornerRadius="{DynamicResource Radius.6}" Background="{DynamicResource Brush.Ink2}" HorizontalAlignment="Left" VerticalAlignment="Center"
                       Margin="{DynamicResource Inset.L4}" IsHitTestVisible="False">
                 <Border.RenderTransform>
@@ -112,20 +133,23 @@
               <Setter TargetName="Track" Property="Background" Value="{DynamicResource Brush.Layer2}" />
             </Trigger>
             <Trigger Property="IsChecked" Value="True">
-              <Setter TargetName="Track" Property="Background" Value="{DynamicResource Brush.Primary}" />
-              <Setter TargetName="Track" Property="BorderBrush" Value="{DynamicResource Brush.Primary}" />
-              <Setter TargetName="Knob" Property="Background" Value="{DynamicResource Brush.OnPrimary}" />
+              <Setter TargetName="Track" Property="BorderBrush" Value="{DynamicResource Brush.Brand}" />
+              <Setter TargetName="Knob" Property="Background" Value="{DynamicResource Brush.OnBrand}" />
               <Trigger.EnterActions>
                 <BeginStoryboard>
                   <Storyboard>
-                    <DoubleAnimation Storyboard.TargetName="Knob" Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)" To="20" Duration="{StaticResource Motion.Fast}" />
+                    <DoubleAnimation Storyboard.TargetName="Knob" Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)" To="20" Duration="{StaticResource Motion.Standard}"
+                                     EasingFunction="{StaticResource Ease.Emphasized}" />
+                    <DoubleAnimation Storyboard.TargetName="TrackFill" Storyboard.TargetProperty="Opacity" To="1" Duration="{StaticResource Motion.Fast}" />
                   </Storyboard>
                 </BeginStoryboard>
               </Trigger.EnterActions>
               <Trigger.ExitActions>
                 <BeginStoryboard>
                   <Storyboard>
-                    <DoubleAnimation Storyboard.TargetName="Knob" Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)" To="0" Duration="{StaticResource Motion.Fast}" />
+                    <DoubleAnimation Storyboard.TargetName="Knob" Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)" To="0" Duration="{StaticResource Motion.Standard}"
+                                     EasingFunction="{StaticResource Ease.Emphasized}" />
+                    <DoubleAnimation Storyboard.TargetName="TrackFill" Storyboard.TargetProperty="Opacity" To="0" Duration="{StaticResource Motion.Fast}" />
                   </Storyboard>
                 </BeginStoryboard>
               </Trigger.ExitActions>
@@ -135,8 +159,8 @@
                 <Condition Property="IsMouseOver" Value="True" />
                 <Condition Property="IsChecked" Value="True" />
               </MultiTrigger.Conditions>
-              <Setter TargetName="Track" Property="Background" Value="{DynamicResource Brush.PrimaryHover}" />
-              <Setter TargetName="Track" Property="BorderBrush" Value="{DynamicResource Brush.PrimaryHover}" />
+              <Setter TargetName="TrackFill" Property="Background" Value="{DynamicResource Brush.BrandHover}" />
+              <Setter TargetName="Track" Property="BorderBrush" Value="{DynamicResource Brush.BrandHover}" />
             </MultiTrigger>
             <Trigger Property="assist:FocusAssist.ShowRing" Value="True">
               <Setter TargetName="FocusRing" Property="Visibility" Value="Visible" />
@@ -153,6 +177,7 @@
                 <Condition Property="IsChecked" Value="True" />
               </MultiTrigger.Conditions>
               <Setter TargetName="Track" Property="Background" Value="{DynamicResource Brush.Stroke2}" />
+              <Setter TargetName="TrackFill" Property="Background" Value="{DynamicResource Brush.Stroke2}" />
               <Setter TargetName="Track" Property="BorderBrush" Value="{DynamicResource Brush.Stroke2}" />
               <Setter TargetName="Knob" Property="Background" Value="{DynamicResource Brush.Layer}" />
             </MultiTrigger>
@@ -184,6 +209,13 @@
               </Border.Effect>
             </Border>
             <Border x:Name="HoverLayer" Background="{DynamicResource Brush.Layer}" Opacity="0" CornerRadius="{StaticResource Radius.Control}" IsHitTestVisible="False" />
+            <!-- The selected face is a layer of its own, so it can fade and grow in (Selection.SegmentFrom to 1, Motion.Standard, Ease.Decelerate) without fading the label. -->
+            <Border x:Name="SelectedFace" Background="{DynamicResource Brush.Layer}" CornerRadius="{StaticResource Radius.Control}" Visibility="Collapsed" IsHitTestVisible="False"
+                    RenderTransformOrigin="0.5,0.5">
+              <Border.RenderTransform>
+                <ScaleTransform x:Name="SelectedScale" ScaleX="1" ScaleY="1" />
+              </Border.RenderTransform>
+            </Border>
             <Border x:Name="Face" Background="Transparent" CornerRadius="{StaticResource Radius.Control}" Padding="{TemplateBinding Padding}">
               <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
             </Border>
@@ -209,10 +241,22 @@
               </Trigger.ExitActions>
             </Trigger>
             <Trigger Property="IsSelected" Value="True">
-              <Setter TargetName="Face" Property="Background" Value="{DynamicResource Brush.Layer}" />
+              <Setter TargetName="SelectedFace" Property="Visibility" Value="Visible" />
               <Setter TargetName="FaceShadow" Property="Visibility" Value="Visible" />
               <Setter Property="Foreground" Value="{DynamicResource Brush.Ink}" />
               <Setter Property="FontWeight" Value="SemiBold" />
+              <Trigger.EnterActions>
+                <BeginStoryboard>
+                  <Storyboard>
+                    <DoubleAnimation Storyboard.TargetName="SelectedFace" Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="{StaticResource Motion.Standard}"
+                                     EasingFunction="{StaticResource Ease.Decelerate}" FillBehavior="Stop" />
+                    <DoubleAnimation Storyboard.TargetName="FaceShadow" Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="{StaticResource Motion.Standard}"
+                                     EasingFunction="{StaticResource Ease.Decelerate}" FillBehavior="Stop" />
+                    <DoubleAnimation Storyboard.TargetName="SelectedScale" Storyboard.TargetProperty="ScaleX" From="{StaticResource Selection.SegmentFrom}" To="1" Duration="{StaticResource Motion.Standard}"
+                                     EasingFunction="{StaticResource Ease.Decelerate}" FillBehavior="Stop" />
+                  </Storyboard>
+                </BeginStoryboard>
+              </Trigger.EnterActions>
             </Trigger>
             <Trigger Property="assist:FocusAssist.ShowRing" Value="True">
               <Setter TargetName="FocusRing" Property="Visibility" Value="Visible" />
@@ -287,6 +331,13 @@
               </Border.Effect>
             </Border>
             <Border x:Name="HoverLayer" Background="{DynamicResource Brush.Layer}" Opacity="0" CornerRadius="{StaticResource Radius.Control}" IsHitTestVisible="False" />
+            <!-- The selected face is a layer of its own, so it can fade and grow in (Selection.SegmentFrom to 1, Motion.Standard, Ease.Decelerate) without fading the label. -->
+            <Border x:Name="SelectedFace" Background="{DynamicResource Brush.Layer}" CornerRadius="{StaticResource Radius.Control}" Visibility="Collapsed" IsHitTestVisible="False"
+                    RenderTransformOrigin="0.5,0.5">
+              <Border.RenderTransform>
+                <ScaleTransform x:Name="SelectedScale" ScaleX="1" ScaleY="1" />
+              </Border.RenderTransform>
+            </Border>
             <Border x:Name="Face" Background="Transparent" CornerRadius="{StaticResource Radius.Control}" Padding="{TemplateBinding Padding}">
               <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" RecognizesAccessKey="True" />
             </Border>
@@ -312,10 +363,22 @@
               </Trigger.ExitActions>
             </Trigger>
             <Trigger Property="IsChecked" Value="True">
-              <Setter TargetName="Face" Property="Background" Value="{DynamicResource Brush.Layer}" />
+              <Setter TargetName="SelectedFace" Property="Visibility" Value="Visible" />
               <Setter TargetName="FaceShadow" Property="Visibility" Value="Visible" />
               <Setter Property="Foreground" Value="{DynamicResource Brush.Ink}" />
               <Setter Property="FontWeight" Value="SemiBold" />
+              <Trigger.EnterActions>
+                <BeginStoryboard>
+                  <Storyboard>
+                    <DoubleAnimation Storyboard.TargetName="SelectedFace" Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="{StaticResource Motion.Standard}"
+                                     EasingFunction="{StaticResource Ease.Decelerate}" FillBehavior="Stop" />
+                    <DoubleAnimation Storyboard.TargetName="FaceShadow" Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="{StaticResource Motion.Standard}"
+                                     EasingFunction="{StaticResource Ease.Decelerate}" FillBehavior="Stop" />
+                    <DoubleAnimation Storyboard.TargetName="SelectedScale" Storyboard.TargetProperty="ScaleX" From="{StaticResource Selection.SegmentFrom}" To="1" Duration="{StaticResource Motion.Standard}"
+                                     EasingFunction="{StaticResource Ease.Decelerate}" FillBehavior="Stop" />
+                  </Storyboard>
+                </BeginStoryboard>
+              </Trigger.EnterActions>
             </Trigger>
             <Trigger Property="assist:FocusAssist.ShowRing" Value="True">
               <Setter TargetName="FocusRing" Property="Visibility" Value="Visible" />
@@ -346,7 +409,13 @@
           <Grid x:Name="Root" Background="Transparent" SnapsToDevicePixels="True">
             <Border x:Name="HoverLayer" Background="{DynamicResource Brush.Hover}" Opacity="0" CornerRadius="{StaticResource Radius.Small}" IsHitTestVisible="False" />
             <ContentPresenter x:Name="Header" ContentSource="Header" Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True" />
-            <Border x:Name="Bar" Height="2" VerticalAlignment="Bottom" Background="{DynamicResource Brush.SelectedBar}" Visibility="Collapsed" IsHitTestVisible="False" />
+            <!-- The 2 DIP bar of the selected tab (SelectedBar, the brand ruby) fades and grows in from its centre (Motion.Standard, Ease.Emphasized) and rests at scale 1. -->
+            <Border x:Name="Bar" Height="2" VerticalAlignment="Bottom" Background="{DynamicResource Brush.SelectedBar}" Visibility="Collapsed" IsHitTestVisible="False"
+                    RenderTransformOrigin="0.5,0.5">
+              <Border.RenderTransform>
+                <ScaleTransform x:Name="BarScale" ScaleX="1" ScaleY="1" />
+              </Border.RenderTransform>
+            </Border>
             <controls:CrispBorder x:Name="FocusRing" Margin="{DynamicResource Inset.Neg3}" CornerRadius="{StaticResource Radius.Panel}" BorderThickness="{StaticResource Thickness.FocusRing}"
                     BorderBrush="{DynamicResource Brush.Focus}" Visibility="Collapsed" IsHitTestVisible="False" />
           </Grid>
@@ -372,6 +441,15 @@
               <Setter Property="Foreground" Value="{DynamicResource Brush.Ink}" />
               <Setter Property="FontWeight" Value="SemiBold" />
               <Setter TargetName="Bar" Property="Visibility" Value="Visible" />
+              <Trigger.EnterActions>
+                <BeginStoryboard>
+                  <Storyboard>
+                    <DoubleAnimation Storyboard.TargetName="BarScale" Storyboard.TargetProperty="ScaleX" From="0" To="1" Duration="{StaticResource Motion.Standard}"
+                                     EasingFunction="{StaticResource Ease.Emphasized}" FillBehavior="Stop" />
+                    <DoubleAnimation Storyboard.TargetName="Bar" Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="{StaticResource Motion.Fast}" FillBehavior="Stop" />
+                  </Storyboard>
+                </BeginStoryboard>
+              </Trigger.EnterActions>
             </Trigger>
             <Trigger Property="assist:FocusAssist.ShowRing" Value="True">
               <Setter TargetName="FocusRing" Property="Visibility" Value="Visible" />
@@ -437,7 +515,13 @@
           <Grid x:Name="Root" Background="Transparent" SnapsToDevicePixels="True">
             <Border x:Name="HoverLayer" Background="{DynamicResource Brush.Hover}" Opacity="0" CornerRadius="{StaticResource Radius.Small}" IsHitTestVisible="False" />
             <ContentPresenter x:Name="Header" Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True" />
-            <Border x:Name="Bar" Height="2" VerticalAlignment="Bottom" Background="{DynamicResource Brush.SelectedBar}" Visibility="Collapsed" IsHitTestVisible="False" />
+            <!-- The 2 DIP bar of the selected tab (SelectedBar, the brand ruby) fades and grows in from its centre (Motion.Standard, Ease.Emphasized) and rests at scale 1. -->
+            <Border x:Name="Bar" Height="2" VerticalAlignment="Bottom" Background="{DynamicResource Brush.SelectedBar}" Visibility="Collapsed" IsHitTestVisible="False"
+                    RenderTransformOrigin="0.5,0.5">
+              <Border.RenderTransform>
+                <ScaleTransform x:Name="BarScale" ScaleX="1" ScaleY="1" />
+              </Border.RenderTransform>
+            </Border>
             <controls:CrispBorder x:Name="FocusRing" Margin="{DynamicResource Inset.Neg3}" CornerRadius="{StaticResource Radius.Panel}" BorderThickness="{StaticResource Thickness.FocusRing}"
                     BorderBrush="{DynamicResource Brush.Focus}" Visibility="Collapsed" IsHitTestVisible="False" />
           </Grid>
@@ -463,6 +547,15 @@
               <Setter Property="Foreground" Value="{DynamicResource Brush.Ink}" />
               <Setter Property="FontWeight" Value="SemiBold" />
               <Setter TargetName="Bar" Property="Visibility" Value="Visible" />
+              <Trigger.EnterActions>
+                <BeginStoryboard>
+                  <Storyboard>
+                    <DoubleAnimation Storyboard.TargetName="BarScale" Storyboard.TargetProperty="ScaleX" From="0" To="1" Duration="{StaticResource Motion.Standard}"
+                                     EasingFunction="{StaticResource Ease.Emphasized}" FillBehavior="Stop" />
+                    <DoubleAnimation Storyboard.TargetName="Bar" Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="{StaticResource Motion.Fast}" FillBehavior="Stop" />
+                  </Storyboard>
+                </BeginStoryboard>
+              </Trigger.EnterActions>
             </Trigger>
             <Trigger Property="assist:FocusAssist.ShowRing" Value="True">
               <Setter TargetName="FocusRing" Property="Visibility" Value="Visible" />
