@@ -3,10 +3,10 @@
   <!-- Vector artwork shared by the whole app. There are no raster images in the build (SHELL-43). Artwork with colour follows the theme, so it
        lives with the colours: the default avatar is Image.DefaultAvatar in Colors.Light.xaml / Colors.Dark.xaml, and the app mark is the
        controls:LogoMark control (Controls/LogoMark.cs, Controls/Surfaces.xaml). The geometry below is the 2.2 "Ruby" mark, in a 32 x 32 grid:
-       a ruby drop (Brush.LogoFill, a gradient) with two white stream currents across its belly, the lower one fainter, and a soft shine at its
-       upper left (the same shapes as the app icon, tools/generate-icons.ps1). -->
-  <Geometry x:Key="Geometry.LogoDrop">M16,2 C16,2 5.6,13.2 5.6,19.8 A10.4,10.4 0 0 0 26.4,19.8 C26.4,13.2 16,2 16,2 Z</Geometry>
-  <Geometry x:Key="Geometry.LogoWave">M9.4,19.4 C11.6,17.4 13.8,17.4 16,19.4 C18.2,21.4 20.4,21.4 22.6,19.4</Geometry>
-  <Geometry x:Key="Geometry.LogoWave2">M11.4,24.2 C12.9,23 14.5,23 16,24.2 C17.5,25.4 19.1,25.4 20.6,24.2</Geometry>
-  <Geometry x:Key="Geometry.LogoShine">M10.6,14.6 C11.4,12.7 12.6,10.9 14,9.2</Geometry>
+       a red blood cell (Brush.LogoFill, a radial gradient) with its soft central dimple, a shine arc at its upper left and a white stream arc
+       running along its lower right rim (the same shapes as the app icon, tools/generate-icons.ps1). -->
+  <EllipseGeometry x:Key="Geometry.LogoCell" Center="16,16" RadiusX="13" RadiusY="13" />
+  <EllipseGeometry x:Key="Geometry.LogoDimple" Center="16.6,17" RadiusX="6" RadiusY="5.2" />
+  <Geometry x:Key="Geometry.LogoShine">M6.8,13 A10,10 0 0 1 13.6,6.3</Geometry>
+  <Geometry x:Key="Geometry.LogoStream">M20.5,26.2 A11,11 0 0 0 27,18.5</Geometry>
 </ResourceDictionary>

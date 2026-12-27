@@ -455,8 +455,8 @@ public sealed partial class ThemeTests
         // The calculator must see that a hairline edge is below the text bar, and must reproduce published ratios.
         Assert.True(Contrast("Light", "Stroke2", "Layer") < 4.5);
         Assert.True(Contrast("Dark", "Stroke2", "Layer") < 4.5);
-        Assert.InRange(Contrast("Light", "Ink", "Layer"), 17.7, 18.0);       // #121820 on white: 17.84
-        Assert.InRange(Contrast("Light", "OnPrimary", "Primary"), 15.3, 15.6); // white on #1B2533: 15.45
+        Assert.InRange(Contrast("Light", "Ink", "Layer"), 18.2, 18.6);       // #1A1216 on white: 18.39
+        Assert.InRange(Contrast("Light", "OnPrimary", "Primary"), 5.8, 6.0);   // white on #C41A3B: 5.90
         Assert.Equal(1.0, Contrast("Light", "Layer", "Layer"), 6);
 
         // A translucent colour is laid over what is behind it: ink at 9 % on white is a faint grey, nowhere near the ink itself.
@@ -621,7 +621,7 @@ public sealed partial class ThemeTests
     {
         var doc = File.ReadAllText(RepoPaths.Find("docs/design-system.md"));
 
-        foreach (var needle in new[] { "Google Sans Flex", "`Canvas`", "Brush.<name>", "#F1F3F6", "#111418", "Layer2", "Ink3", "Focus", "Blood", "OFL.txt", "Display", "Caption", "Skeleton", "Record picker", "LogoMark", "Overlay scrollbars", "Motion.PanelOpen", "ChromeWindow", "Sidebar", "Command palette", "Data grid", "SidePanel" })
+        foreach (var needle in new[] { "Google Sans Flex", "`Canvas`", "Brush.<name>", "#F6F4F5", "#141013", "Layer2", "Ink3", "Focus", "Blood", "OFL.txt", "Display", "Caption", "Skeleton", "Record picker", "LogoMark", "Overlay scrollbars", "Motion.PanelOpen", "ChromeWindow", "Sidebar", "Command palette", "Data grid", "SidePanel" })
         {
             Assert.Contains(needle, doc, StringComparison.OrdinalIgnoreCase);
         }

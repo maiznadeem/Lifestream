@@ -1,15 +1,18 @@
 <#
 .SYNOPSIS
-  Renders the Lifestream app mark of direction A (a blood drop with a white stream wave) to every icon file the app and the Store package use.
+  Renders the Lifestream app mark of the 2.2 "Ruby" brand to every icon file the app and the Store package use.
 .DESCRIPTION
   Usage: pwsh tools/generate-icons.ps1      (Windows only; run from anywhere; safe to re-run, the output is byte-for-byte the same)
 
   The mark is drawn from vector geometry in a 256x256 design space on a transparent background (no tile); it is the 32 x 32 mark of
-  Theme/Images.xaml (Geometry.LogoDrop, Geometry.LogoWave) scaled by 8:
-    drop   M128,20 C128,20 49.6,105.6 49.6,156.8 A78.4,78.4 0 0 0 206.4,156.8 C206.4,105.6 128,20 128,20 Z, filled with the blood token #B4162E
-    wave   M84.8,163.2 C99.2,150.4 113.6,150.4 128,163.2 C142.4,176 156.8,176 171.2,163.2, a white 16.8 round-capped stroke
-  Frames of 24 px and smaller drop the wave (it would be thinner than a pixel) and scale the drop to the frame height with 1 px of
-  padding so it stays crisp; at 16 px the drop is also 10 px wide so its widest points land on whole pixels.
+  Theme/Images.xaml (Geometry.LogoCell, LogoDimple, LogoShine, LogoStream) scaled by 8:
+    cell    a circle at 128,128 with radius 104, a radial gradient from #F04A63 (centre and origin at 0.4,0.35, radius 0.75) to #A3132F,
+            the light theme's Color.LogoStart and Color.LogoEnd
+    dimple  an ellipse at 132.8,136, radii 48 x 41.6, in #7E0E25 at 50 % (Color.LogoDimple)
+    shine   M54.4,104 A80,80 0 0 1 108.8,50.4, a 14.4 px round-capped stroke in white at 45 %
+    stream  M164,209.6 A88,88 0 0 0 216,148, a 16 px round-capped stroke in white at 90 %
+  Frames of 20 px and smaller show the cell and its dimple only (an arc would be thinner than a pixel), filling the frame with 1 px of
+  padding; the 24 px frame adds the stream arc at a 2 px weight. 32 px and up draw the whole mark.
 
   Rendering uses WPF (DrawingVisual + RenderTargetBitmap, 96 DPI, Pbgra32, default antialiasing); no window is ever created.
 
@@ -31,37 +34,48 @@ $pngs = Join-Path $root 'packaging/icon'   # PNG renders for the README and othe
 New-Item -ItemType Directory -Path $pngs -Force | Out-Null
 New-Item -ItemType Directory -Force $assets, $store | Out-Null
 
-$dropPath = 'M128,20 C128,20 49.6,105.6 49.6,156.8 A78.4,78.4 0 0 0 206.4,156.8 C206.4,105.6 128,20 128,20 Z'
-$wavePath = 'M84.8,163.2 C99.2,150.4 113.6,150.4 128,163.2 C142.4,176 156.8,176 171.2,163.2'
-$drop = [Windows.Media.Geometry]::Parse($dropPath); $drop.Freeze()
-$wave = [Windows.Media.Geometry]::Parse($wavePath); $wave.Freeze()
+function New-Frozen($object) { $object.Freeze(); $object }
+$cell = New-Frozen (New-Object Windows.Media.EllipseGeometry ((New-Object Windows.Point 128, 128), 104, 104))
+$dimple = New-Frozen (New-Object Windows.Media.EllipseGeometry ((New-Object Windows.Point 132.8, 136), 48, 41.6))
+$shine = New-Frozen ([Windows.Media.Geometry]::Parse('M54.4,104 A80,80 0 0 1 108.8,50.4'))
+$stream = New-Frozen ([Windows.Media.Geometry]::Parse('M164,209.6 A88,88 0 0 0 216,148'))
 
-$blood = New-Object Windows.Media.SolidColorBrush ([Windows.Media.Color]::FromRgb(0xB4, 0x16, 0x2E))
-$blood.Freeze()
-$white = [Windows.Media.Brushes]::White
-$wavePen = New-Object Windows.Media.Pen ($white, 16.8)
-$wavePen.StartLineCap = [Windows.Media.PenLineCap]::Round
-$wavePen.EndLineCap = [Windows.Media.PenLineCap]::Round
-$wavePen.Freeze()
+$fill = New-Object Windows.Media.RadialGradientBrush ([Windows.Media.Color]::FromRgb(0xF0, 0x4A, 0x63)), ([Windows.Media.Color]::FromRgb(0xA3, 0x13, 0x2F))
+$fill.GradientOrigin = New-Object Windows.Point 0.4, 0.35
+$fill.Center = New-Object Windows.Point 0.4, 0.35
+$fill.RadiusX = 0.75; $fill.RadiusY = 0.75
+$fill.Freeze()
+$dimpleFill = New-Frozen (New-Object Windows.Media.SolidColorBrush ([Windows.Media.Color]::FromArgb(128, 0x7E, 0x0E, 0x25)))
+function New-Pen([byte]$Alpha, [double]$Width) {
+    $brush = New-Frozen (New-Object Windows.Media.SolidColorBrush ([Windows.Media.Color]::FromArgb($Alpha, 255, 255, 255)))
+    $pen = New-Object Windows.Media.Pen ($brush, $Width)
+    $pen.StartLineCap = [Windows.Media.PenLineCap]::Round
+    $pen.EndLineCap = [Windows.Media.PenLineCap]::Round
+    New-Frozen $pen
+}
+$shinePen = New-Pen 115 14.4
+$streamPen = New-Pen 230 16
 
 # Renders the mark into a size x size PNG. $Scale is the share of the frame the 256 design space occupies (1 = all of it).
 function New-MarkPng([int]$Size, [double]$Scale = 1.0) {
     $visual = New-Object Windows.Media.DrawingVisual
     $dc = $visual.RenderOpen()
     if ($Size -le 24) {
-        # Drop only, filling the frame height minus 1 px of padding; drop bounds are x 49.6..206.4, y 20..235.2 in the design space.
-        $sy = ($Size - 2) / 215.2
-        $sx = if ($Size -le 16) { 10.0 / 156.8 } else { $sy }
-        $left = ($Size - 156.8 * $sx) / 2
-        $dc.PushTransform((New-Object Windows.Media.MatrixTransform ($sx, 0, 0, $sy, ($left - 49.6 * $sx), (1 - 20 * $sy))))
-        $dc.DrawGeometry($blood, $null, $drop)
+        # The cell fills the frame minus 1 px of padding on each side (cell bounds 24..232 in the design space).
+        $k = ($Size - 2) / 208.0
+        $dc.PushTransform((New-Object Windows.Media.MatrixTransform ($k, 0, 0, $k, (1 - 24 * $k), (1 - 24 * $k))))
+        $dc.DrawGeometry($fill, $null, $cell)
+        $dc.DrawGeometry($dimpleFill, $null, $dimple)
+        if ($Size -ge 24) { $dc.DrawGeometry($null, (New-Pen 230 (2 / $k)), $stream) }
         $dc.Pop()
     } else {
         $s = $Size * $Scale / 256.0
         $offset = $Size * (1 - $Scale) / 2
         $dc.PushTransform((New-Object Windows.Media.MatrixTransform ($s, 0, 0, $s, $offset, $offset)))
-        $dc.DrawGeometry($blood, $null, $drop)
-        $dc.DrawGeometry($null, $wavePen, $wave)
+        $dc.DrawGeometry($fill, $null, $cell)
+        $dc.DrawGeometry($dimpleFill, $null, $dimple)
+        $dc.DrawGeometry($null, $shinePen, $shine)
+        $dc.DrawGeometry($null, $streamPen, $stream)
         $dc.Pop()
     }
     $dc.Close()

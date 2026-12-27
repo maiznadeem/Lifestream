@@ -168,8 +168,9 @@
   <Color x:Key="Color.PrimaryHoverEnd">#C41A3B</Color>
   <Color x:Key="Color.PrimaryGlow">#59C41A3B</Color>
   <Color x:Key="Color.PrimaryEdge">#33FFFFFF</Color>
-  <Color x:Key="Color.LogoStart">#EE3D5A</Color>
+  <Color x:Key="Color.LogoStart">#F04A63</Color>
   <Color x:Key="Color.LogoEnd">#A3132F</Color>
+  <Color x:Key="Color.LogoDimple">#807E0E25</Color>
   <Color x:Key="Color.LogoShine">#73FFFFFF</Color>
   <Color x:Key="Color.HeroStart">#C41A3B</Color>
   <Color x:Key="Color.HeroMid">#7E0F2F</Color>
@@ -208,11 +209,12 @@
     <GradientStop Color="{StaticResource Color.PrimaryHoverStart}" Offset="0" />
     <GradientStop Color="{StaticResource Color.PrimaryHoverEnd}" Offset="1" />
   </LinearGradientBrush>
-  <!-- The logo drop: light ruby at the top left to deep ruby at the bottom. -->
-  <LinearGradientBrush x:Key="Brush.LogoFill" StartPoint="0.2,0" EndPoint="0.8,1" po:Freeze="True">
+  <!-- The logo cell: light ruby near its upper left falling to deep ruby at the rim, with a darker central dimple. -->
+  <RadialGradientBrush x:Key="Brush.LogoFill" GradientOrigin="0.4,0.35" Center="0.4,0.35" RadiusX="0.75" RadiusY="0.75" po:Freeze="True">
     <GradientStop Color="{StaticResource Color.LogoStart}" Offset="0" />
     <GradientStop Color="{StaticResource Color.LogoEnd}" Offset="1" />
-  </LinearGradientBrush>
+  </RadialGradientBrush>
+  <SolidColorBrush x:Key="Brush.LogoDimple" Color="{StaticResource Color.LogoDimple}" />
   <SolidColorBrush x:Key="Brush.LogoShine" Color="{StaticResource Color.LogoShine}" />
   <!-- The sign-in brand panel: ruby at the top left falling to a deep plum. -->
   <LinearGradientBrush x:Key="Brush.Hero" StartPoint="0,0" EndPoint="1,1" po:Freeze="True">
