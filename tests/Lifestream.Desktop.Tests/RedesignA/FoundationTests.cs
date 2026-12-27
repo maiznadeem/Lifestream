@@ -233,9 +233,21 @@ public sealed class FoundationTests
                 gallery.Children.Add(new ElevatedSurface { Level = ElevationLevel.Dialog, Content = new TextBlock { Text = "Dialog" } });
                 gallery.Children.Add(new DialogSurface { Title = "Cancel this appointment?", Content = new TextBlock { Text = "Body" } });
                 gallery.Children.Add(new SidePanel { IsOpen = true, Overline = "Donor D-0175", Content = new TextBlock { Text = "Panel" } });
-                using (var host = Hosted.Create(gallery, 800, 900))
+
+                // 2.2: the resting card shadow and its hover shadow (a lifted Section, a Card surface), the primary button's ruby glow and a toast.
+                var lifted = new Section { Header = "Stock by group", Content = new TextBlock { Text = "Card" } };
+                Lift.SetOnHover(lifted, true);
+                gallery.Children.Add(lifted);
+                gallery.Children.Add(new ElevatedSurface { Level = ElevationLevel.Card, Content = new TextBlock { Text = "Card surface" } });
+                var primary = new Button { Content = "Record donation" };
+                primary.SetResourceReference(FrameworkElement.StyleProperty, "Button.Primary");
+                gallery.Children.Add(primary);
+                gallery.Children.Add(new ToastView { DataContext = new { Message = "Donor saved", ActionLabel = "View", HasAction = true } });
+                using (var host = Hosted.Create(gallery, 800, 1300))
                 {
                     host.Settle(300);
+                    Lift.Raise(lifted); // the hover shadow is shown while lifted
+                    host.Settle(50);
                     found.AddRange(EffectsOnText(host.Element).Select(e => "components: " + e));
                 }
             }

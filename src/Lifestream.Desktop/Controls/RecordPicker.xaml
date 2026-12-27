@@ -38,7 +38,7 @@
                  Margin="{DynamicResource Inset.R12}" IsHitTestVisible="False" />
       <Popup x:Name="ResultsPopup" IsOpen="{Binding IsOpen, Mode=TwoWay}" PlacementTarget="{Binding ElementName=SearchBox}" Placement="Bottom" StaysOpen="False"
              AllowsTransparency="True" Focusable="False">
-        <controls:CrispBorder MinWidth="{Binding ActualWidth, ElementName=SearchBox}" MaxHeight="280" Margin="{DynamicResource Inset.T4B8}" Background="{DynamicResource Brush.SurfaceRaised}"
+        <controls:CrispBorder MinWidth="{Binding ActualWidth, ElementName=SearchBox}" MaxHeight="280" Margin="{DynamicResource Inset.T4B8}" controls:PopupMotion.DropIn="True" Background="{DynamicResource Brush.SurfaceRaised}"
                 BorderBrush="{DynamicResource Brush.BorderInput}" BorderThickness="1" CornerRadius="{DynamicResource Radius.Control}">
           <Grid MinHeight="52">
             <ListBox x:Name="ResultsList" ItemsSource="{Binding Options}" BorderThickness="0" Background="Transparent" Focusable="True"

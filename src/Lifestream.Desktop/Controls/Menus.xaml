@@ -11,7 +11,8 @@
        here: the account menu, the Cut/Copy/Paste menu of every text field, and the Copy/Select all menu of the receipt. The styles are implicit (a menu or an
        item with no style of its own gets them) and name the family and the body size themselves, so they never depend on what a popup inherits.
        The surface is Layer with a 1 px Stroke, radius 8 and padding 4; its shadow (0 8 16 at 14 %) is a separate Border behind it inside a Grid whose margin gives the
-       blur room, so the popup (which allows transparency) does not clip it and no effect ever touches text. -->
+       blur room, so the popup (which allows transparency) does not clip it and no effect ever touches text. Each menu fades in and drops 6 DIP into place when it
+       opens (controls:PopupMotion.DropIn, Motion.Menu, Ease.Decelerate); an item's hover fill fades over Motion.Fast. -->
   <Style x:Key="MenuItem.Lifestream" TargetType="MenuItem">
     <Setter Property="FontFamily" Value="{DynamicResource Font.Family}" />
     <Setter Property="FontSize" Value="{StaticResource FontSize.Body}" />
@@ -23,6 +24,8 @@
       <Setter.Value>
         <ControlTemplate TargetType="MenuItem">
           <Grid>
+          <!-- The hover fill fades in and out (Motion.Fast) on a layer under the row; a checked item (the theme in use) rests on the ruby Selected tint. -->
+          <Border x:Name="HoverLayer" Background="{DynamicResource Brush.Hover}" Opacity="0" CornerRadius="{StaticResource Radius.Small}" IsHitTestVisible="False" />
           <Border x:Name="Bd" Background="Transparent" Padding="{TemplateBinding Padding}" CornerRadius="{StaticResource Radius.Small}"
                   MinHeight="{TemplateBinding MinHeight}" SnapsToDevicePixels="True">
             <Grid>
@@ -47,7 +50,7 @@
                the surface is the context menu's, with the same room for its shadow. -->
           <Popup x:Name="PART_Popup" Placement="Right" HorizontalOffset="-8" VerticalOffset="-10" AllowsTransparency="True" Focusable="False" PopupAnimation="None"
                  IsOpen="{Binding IsSubmenuOpen, RelativeSource={RelativeSource TemplatedParent}}">
-            <Grid x:Name="SubmenuRoot" Margin="{DynamicResource Inset.L12T6R12B20}" SnapsToDevicePixels="True" theme:TextDefaults.Apply="True">
+            <Grid x:Name="SubmenuRoot" Margin="{DynamicResource Inset.L12T6R12B20}" SnapsToDevicePixels="True" theme:TextDefaults.Apply="True" controls:PopupMotion.DropIn="True">
               <Border Background="{DynamicResource Brush.Layer}" CornerRadius="{StaticResource Radius.Panel}" IsHitTestVisible="False">
                 <Border.Effect>
                   <DropShadowEffect BlurRadius="{StaticResource Elevation.Flyout.Blur}" ShadowDepth="{StaticResource Elevation.Flyout.Offset}" Direction="270"
@@ -66,7 +69,7 @@
               <Setter TargetName="SubmenuChevron" Property="Visibility" Value="Visible" />
             </Trigger>
             <Trigger Property="IsSubmenuOpen" Value="True">
-              <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Brush.Hover}" />
+              <Setter TargetName="HoverLayer" Property="Opacity" Value="1" />
             </Trigger>
             <Trigger Property="Icon" Value="{x:Null}">
               <Setter TargetName="IconHost" Property="Visibility" Value="Collapsed" />
@@ -76,10 +79,25 @@
             </Trigger>
             <Trigger Property="IsChecked" Value="True">
               <Setter TargetName="Check" Property="Visibility" Value="Visible" />
+              <Setter TargetName="Check" Property="Foreground" Value="{DynamicResource Brush.BrandText}" />
+              <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Brush.Selected}" />
               <Setter Property="FontWeight" Value="SemiBold" />
             </Trigger>
             <Trigger Property="IsHighlighted" Value="True">
-              <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Brush.Hover}" />
+              <Trigger.EnterActions>
+                <BeginStoryboard>
+                  <Storyboard>
+                    <DoubleAnimation Storyboard.TargetName="HoverLayer" Storyboard.TargetProperty="Opacity" To="1" Duration="{StaticResource Motion.Fast}" />
+                  </Storyboard>
+                </BeginStoryboard>
+              </Trigger.EnterActions>
+              <Trigger.ExitActions>
+                <BeginStoryboard>
+                  <Storyboard>
+                    <DoubleAnimation Storyboard.TargetName="HoverLayer" Storyboard.TargetProperty="Opacity" To="0" Duration="{StaticResource Motion.Fast}" />
+                  </Storyboard>
+                </BeginStoryboard>
+              </Trigger.ExitActions>
             </Trigger>
             <Trigger Property="IsPressed" Value="True">
               <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Brush.Selected}" />
@@ -106,7 +124,7 @@
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="ContextMenu">
-          <Grid Margin="{DynamicResource Inset.L12T6R12B20}" SnapsToDevicePixels="True">
+          <Grid Margin="{DynamicResource Inset.L12T6R12B20}" SnapsToDevicePixels="True" controls:PopupMotion.DropIn="True">
             <Border Background="{DynamicResource Brush.Layer}" CornerRadius="{StaticResource Radius.Panel}" IsHitTestVisible="False">
               <Border.Effect>
                 <DropShadowEffect BlurRadius="{StaticResource Elevation.Flyout.Blur}" ShadowDepth="{StaticResource Elevation.Flyout.Offset}" Direction="270"

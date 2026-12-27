@@ -8,7 +8,9 @@
     <Thickness x:Key="Toast.Padding">14,12,14,12</Thickness>
   </UserControl.Resources>
   <!-- The flyout shadow is a Border behind the toast (no text inside it); the toast itself carries no effect. -->
-  <Grid MaxWidth="470" MinWidth="280" Margin="{DynamicResource Inset.T8}">
+  <!-- PART_Motion rises Motion.ToastRise (12) and fades in when the toast appears, and fades and slides back down when it leaves (ToastView in code; only its
+       opacity and a render transform move, and both rest at exactly 1 and 0). -->
+  <Grid x:Name="PART_Motion" MaxWidth="470" MinWidth="280" Margin="{DynamicResource Inset.T8}">
     <Border Background="{DynamicResource Brush.Layer}" CornerRadius="{DynamicResource Radius.Panel}" IsHitTestVisible="False">
       <Border.Effect>
         <DropShadowEffect Direction="270" Color="{DynamicResource Color.Shadow}" BlurRadius="{DynamicResource Elevation.Flyout.Blur}"
