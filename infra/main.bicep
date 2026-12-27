@@ -93,7 +93,7 @@ param ingressAllowedRanges array = [
 param githubRepository string = 'maiznadeem/Lifestream'
 
 @description('Branch whose workflow runs may deploy.')
-param githubBranch string = 'master'
+param githubBranch string = 'main'
 
 @description('Days the audit events are kept in the Log Analytics workspace (31 or fewer are free).')
 @minValue(30)

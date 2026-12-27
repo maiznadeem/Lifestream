@@ -5,11 +5,11 @@ name: CI
 # The whole build and every test (Api with SQL Server, Desktop, both seeded orders) are proven on the developer's PC before each push;
 # the jobs that do the same here (`api`, `desktop`, `test-order`) are kept and run only when this workflow is started by hand
 # (Actions > CI > Run workflow, or `gh workflow run ci.yml --ref <branch>`).
-# One push starts one run: a branch is checked by its pull request, master by the push of the merge. A newer push cancels the older run.
+# One push starts one run: a branch is checked by its pull request, main by the push of the merge. A newer push cancels the older run.
 on:
   pull_request:
   push:
-    branches: [master]
+    branches: [main]
   workflow_dispatch:
 
 permissions:

@@ -8,8 +8,8 @@
 Donors, patients, appointments, blood requests, stock and receipts, with a dashboard that shows the day at a glance.
 
 [![Latest release](https://img.shields.io/github/v/release/maiznadeem/Lifestream?label=release&color=B4162E)](https://github.com/maiznadeem/Lifestream/releases/latest)
-[![CI](https://github.com/maiznadeem/Lifestream/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/maiznadeem/Lifestream/actions/workflows/ci.yml)
-[![Secret scan](https://github.com/maiznadeem/Lifestream/actions/workflows/secret-scan.yml/badge.svg?branch=master)](https://github.com/maiznadeem/Lifestream/actions/workflows/secret-scan.yml)
+[![CI](https://github.com/maiznadeem/Lifestream/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/maiznadeem/Lifestream/actions/workflows/ci.yml)
+[![Secret scan](https://github.com/maiznadeem/Lifestream/actions/workflows/secret-scan.yml/badge.svg?branch=main)](https://github.com/maiznadeem/Lifestream/actions/workflows/secret-scan.yml)
 ![Windows 10 and 11](https://img.shields.io/badge/Windows-10%20%7C%2011-1B2533)
 ![.NET 11](https://img.shields.io/badge/.NET-11-1B2533)
 
@@ -151,14 +151,14 @@ Installers are on the [Releases page](https://github.com/maiznadeem/Lifestream/r
 <br>
 
 A release is made on the maintainer's PC, not in GitHub Actions, where the minutes are limited. First, put the version in
-`Directory.Build.props` and its `CHANGELOG.md` section on `master`, and pass the build and the tests locally. Then run:
+`Directory.Build.props` and its `CHANGELOG.md` section on `main`, and pass the build and the tests locally. Then run:
 
 ```powershell
 pwsh tools/release-local.ps1 -Version <version> -DryRun   # publish, scan, pack, scan, checksums: nothing leaves the PC
 pwsh tools/release-local.ps1 -Version <version>           # the same, then the GitHub release and its tag
 ```
 
-The script refuses to run unless the working tree is clean, `HEAD` is the commit that `master` points at on GitHub, the version
+The script refuses to run unless the working tree is clean, `HEAD` is the commit that `main` points at on GitHub, the version
 matches and the tag is free. Then, in order, it:
 
 1. publishes the desktop app (self-contained, win-x64, ReadyToRun) and scans the publish folder for credentials;
@@ -177,11 +177,11 @@ Only short jobs start by themselves. The full build and every test run locally b
 
 | Workflow | Starts on | Does | Time |
 |---|---|---|---|
-| `ci.yml` | pull request, push to `master` | job `fast`: builds Client and Domain with their tests and runs them | 90 second budget, checked by the job itself |
-| `secret-scan.yml` | pull request, push to `master` | job `repository`: credential scan of the source and of the new commits | about 20 seconds |
+| `ci.yml` | pull request, push to `main` | job `fast`: builds Client and Domain with their tests and runs them | 90 second budget, checked by the job itself |
+| `secret-scan.yml` | pull request, push to `main` | job `repository`: credential scan of the source and of the new commits | about 20 seconds |
 | `secret-scan.yml` | Mondays 04:17 UTC | job `history`: credential scan of the whole history, every branch and tag | under a minute |
 | `cloudflare-ranges.yml` | Mondays 05:23 UTC | compares the API's ingress allow-list with Cloudflare's published IPv4 ranges; a failure is the alert | about 10 seconds |
-| `deploy-api.yml` | push to `master` that changes the API, its libraries or `infra/` (Markdown-only changes excluded) | builds and scans the image, migrates, updates the app, checks `/healthz` | about 5 minutes, most of it Azure applying the migration and the rollout |
+| `deploy-api.yml` | push to `main` that changes the API, its libraries or `infra/` (Markdown-only changes excluded) | builds and scans the image, migrates, updates the app, checks `/healthz` | about 5 minutes, most of it Azure applying the migration and the rollout |
 
 Everything else runs only when started by hand (Actions, then the workflow, then **Run workflow**):
 
