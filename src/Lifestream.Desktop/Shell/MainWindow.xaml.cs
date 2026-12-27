@@ -60,11 +60,10 @@ public partial class MainWindow : ChromeWindow
         return image;
     }
 
-    /// <summary>A white outline icon for a thumbnail button.</summary>
+    /// <summary>A white icon for a thumbnail button (the 16 px Fluent drawing; the icons are filled shapes).</summary>
     private static DrawingImage ThumbIcon(IconKind kind)
     {
-        var pen = new Pen(Brushes.White, 1.5) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round, LineJoin = PenLineJoin.Round };
-        var image = new DrawingImage(new GeometryDrawing(null, pen, Lifestream.Desktop.Controls.Icon.GeometryOf(kind)));
+        var image = new DrawingImage(new GeometryDrawing(Brushes.White, null, Lifestream.Desktop.Controls.Icon.GeometryOf(kind, 16, filled: false)));
         image.Freeze();
         return image;
     }
