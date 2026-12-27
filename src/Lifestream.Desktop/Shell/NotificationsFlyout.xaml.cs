@@ -2,7 +2,6 @@ using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
-using System.Windows.Media.Animation;
 using System.Windows.Threading;
 using Lifestream.Client.Common;
 using Lifestream.Client.Shell;
@@ -13,7 +12,8 @@ namespace Lifestream.Desktop.Shell;
 /// <summary>
 /// The notifications flyout of the bell (the view of <see cref="NotificationsViewModel"/>). It opens under its <see cref="Anchor"/> (the bell), right
 /// edges aligned, and never taller than the room under it (the list scrolls). Opening it moves the keyboard focus to its first action, Tab stays
-/// inside, and Esc, a click outside it or the bell again close it and give the focus back to the bell.
+/// inside, and Esc, a click outside it or the bell again close it and give the focus back to the bell. It fades in and drops <c>Motion.MenuDrop</c> into
+/// place over <c>Motion.Menu</c> (<c>Ease.Decelerate</c>); focus moves into it at once, without waiting for the motion. Instant when animations are off.
 /// </summary>
 public partial class NotificationsFlyout : UserControl
 {
@@ -22,6 +22,7 @@ public partial class NotificationsFlyout : UserControl
 
     private const double EdgeGap = 12;
 
+    private readonly ShellMotion _motion = new();
     private NotificationsViewModel? _model;
 
     public NotificationsFlyout()
@@ -94,7 +95,10 @@ public partial class NotificationsFlyout : UserControl
         Visibility = Visibility.Visible;
         UpdateLayout();
         Place();
-        Surface.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, MotionSettings.Fast));
+        var duration = MotionSettings.Menu;
+        var ease = ShellMotion.Ease("Ease.Decelerate");
+        _motion.To(Surface, OpacityProperty, 1, duration, ease, from: 0);
+        _motion.To(DropTransform, System.Windows.Media.TranslateTransform.YProperty, 0, duration, ease, from: -ThemeTokens.Space("Motion.MenuDrop"));
 
         // Focus goes into the flyout, so the keyboard and a screen reader are on its first action at once (the items' buttons, or "View all").
         _ = Dispatcher.BeginInvoke(DispatcherPriority.Input, () =>
@@ -110,6 +114,8 @@ public partial class NotificationsFlyout : UserControl
     {
         var hadFocus = IsKeyboardFocusWithin;
         Visibility = Visibility.Collapsed;
+        _motion.To(Surface, OpacityProperty, 1, new Duration(TimeSpan.Zero));
+        _motion.To(DropTransform, System.Windows.Media.TranslateTransform.YProperty, 0, new Duration(TimeSpan.Zero));
         if (hadFocus && Anchor is { IsVisible: true } anchor)
         {
             anchor.Focus();

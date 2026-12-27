@@ -16,6 +16,10 @@
       <controls:ElevatedSurface x:Name="Surface" Level="Flyout" CornerRadius="{DynamicResource Radius.Panel}" Width="420" Padding="0" BorderBrush="{DynamicResource Brush.Stroke2}"
                                 MouseDown="OnSurfaceMouseDown" KeyboardNavigation.TabNavigation="Cycle" KeyboardNavigation.DirectionalNavigation="Cycle"
                                 AutomationProperties.Name="Notifications">
+        <!-- It drops Motion.MenuDrop into place as it fades in (NotificationsFlyout.Show) -->
+        <controls:ElevatedSurface.RenderTransform>
+          <TranslateTransform x:Name="DropTransform" />
+        </controls:ElevatedSurface.RenderTransform>
         <Grid>
           <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
