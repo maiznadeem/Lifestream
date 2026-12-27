@@ -8,7 +8,7 @@ using Lifestream.Desktop.Theme;
 namespace Lifestream.Desktop.Controls;
 
 /// <summary>
-/// The in-progress mark of a step of the sign-in window's wait card (2.1.9): the busy spinner's arc, in the info colour. It turns while it
+/// The in-progress mark of a step of the sign-in window's wait card (2.1.9): the busy spinner's arc, in the brand colour (2.2). It turns while it
 /// is visible and Windows animation effects are on, and stands still otherwise, like the busy spinner of a button.
 /// </summary>
 public sealed class WakeSpinner : UserControl
@@ -31,7 +31,7 @@ public sealed class WakeSpinner : UserControl
             RenderTransformOrigin = new Point(0.5, 0.5),
             RenderTransform = _turn,
         };
-        arc.SetResourceReference(Shape.StrokeProperty, "Brush.Info");
+        arc.SetResourceReference(Shape.StrokeProperty, "Brush.Brand");
         Content = arc;
         IsVisibleChanged += (_, _) => Update();
         Loaded += (_, _) => Update();

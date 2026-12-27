@@ -426,7 +426,8 @@ public sealed class ShellViewTests
             var boxes = host.All<TextBox>().ToList();
             var password = host.All<PasswordBox>().First();
             var signIn = host.Find<Button>("SignInButton");
-            var visibleTexts = host.All<TextBlock>().Where(t => t.IsVisible).Select(t => t.Text).ToList();
+            // A text made of runs (2.2: the wordmark, "Life" and "stream" in two inks) has no Text of its own: read what its runs say.
+            var visibleTexts = host.All<TextBlock>().Where(t => t.IsVisible).Select(t => t.Text is { Length: > 0 } text ? text : new System.Windows.Documents.TextRange(t.ContentStart, t.ContentEnd).Text).ToList();
             return (boxes.First().Text + password.Password, signIn.IsEnabled, visibleTexts.Concat(host.All<Button>().Select(b => b.Content as string ?? string.Empty)).Any(t => t.Contains("Forgot", StringComparison.OrdinalIgnoreCase)), visibleTexts, StaHost.CountDistinctColours(png));
         });
 
