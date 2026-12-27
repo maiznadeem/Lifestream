@@ -9,7 +9,7 @@ vector path data compiled into `Lifestream.exe` (`src/Lifestream.Desktop/Control
 |---|---|
 | Icons | Fluent UI System Icons, npm package `@fluentui/svg-icons` version `1.1.348` (published 2026-12-09) |
 | Source | `https://cdn.jsdelivr.net/npm/@fluentui/svg-icons@1.1.348/icons/<name>_<16/20/24>_<regular/filled>.svg`; upstream https://github.com/microsoft/fluentui-system-icons |
-| Licence | MIT License, copyright (c) 2020 Microsoft Corporation, in `tools/icons/fluent/LICENSE` (the package ships no licence file; copied from the repository's `LICENSE` at commit `06f559c29c761ca979894d07a14b3a44c94a24d1`, SHA-256 `69BC45DC42B9ACB96A69823ADBC6AE538374E3C0BDE169B855B32C48EAAEF52F`) |
+| Licence | MIT License, copyright (c) 2020 Microsoft Corporation, in `tools/icons/fluent/LICENSE` (the package ships no licence file; copied from the repository's `LICENSE` at commit `06f559c29c761ca979894d07a14b3a44c94a24d1`, SHA-256 `69BC45DC42B9ACB96A69823ADBC6AE538374E3C0BDE169B855B32C48EAAEF52F` with the upstream LF line endings) |
 
 The MIT licence allows this use on condition that the copyright notice and the permission notice are included in all copies or substantial
 portions. The notice is in `LICENSE` beside the SVGs and in the header of the generated `IconData.cs`.
