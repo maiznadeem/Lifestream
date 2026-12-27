@@ -2,12 +2,12 @@
 
 <img src="packaging/icon/Lifestream-256.png" width="96" height="96" alt="Lifestream logo">
 
-# Lifestream 2.1
+# Lifestream 2.2
 
 **Blood-bank management for Windows.**<br>
 Donors, patients, appointments, blood requests, stock and receipts, with a dashboard that shows the day at a glance.
 
-[![Latest release](https://img.shields.io/github/v/release/maiznadeem/Lifestream?label=release&color=B4162E)](https://github.com/maiznadeem/Lifestream/releases/latest)
+[![Latest release](https://img.shields.io/github/v/release/maiznadeem/Lifestream?label=release&color=C41A3B)](https://github.com/maiznadeem/Lifestream/releases/latest)
 [![CI](https://github.com/maiznadeem/Lifestream/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/maiznadeem/Lifestream/actions/workflows/ci.yml)
 [![Secret scan](https://github.com/maiznadeem/Lifestream/actions/workflows/secret-scan.yml/badge.svg?branch=main)](https://github.com/maiznadeem/Lifestream/actions/workflows/secret-scan.yml)
 ![Windows 10 and 11](https://img.shields.io/badge/Windows-10%20%7C%2011-1B2533)

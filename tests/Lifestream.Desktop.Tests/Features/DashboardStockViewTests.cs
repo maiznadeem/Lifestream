@@ -165,12 +165,22 @@ public sealed class DashboardStockViewTests
             using var host = Hosted.Create(FeatureHarness.DashboardView(vm), Width, Height);
             Hosted.Await(() => vm.LoadAsync());
             host.Settle(300);
-            return host.All<UIElement>().Where(e => e.Effect is not null)
-                .Select(e => (Name: (e as FrameworkElement)?.Name, Empty: e is Border { Child: null }, Card: System.Windows.Media.VisualTreeHelper.GetParent(System.Windows.Media.VisualTreeHelper.GetParent(e)) is Lifestream.Desktop.Features.Dashboard.DashboardCard))
+            var effects = host.All<UIElement>().Where(e => e.Effect is not null)
+                .Select(e => (Name: (e as FrameworkElement)?.Name, Empty: e is Border { Child: null }, Card: System.Windows.Media.VisualTreeHelper.GetParent(System.Windows.Media.VisualTreeHelper.GetParent(e)) is Lifestream.Desktop.Features.Dashboard.DashboardCard,
+                              Showing: e.IsVisible && e.Opacity > 0))
                 .ToList();
+            // A Section draws its own card shadow; inside a DashboardCard it must not (one resting shadow per panel, never two).
+            var sectionShadows = host.All<Lifestream.Desktop.Controls.Section>()
+                .Select(s => s.Template.FindName("PART_Shadow", s) as UIElement)
+                .Count(b => b is { IsVisible: true });
+            return (effects, sectionShadows);
         });
-        Assert.Equal(8, withEffect.Count); // four cards, two shadows each
-        Assert.All(withEffect, e => Assert.True(e.Name is "RestShadow" or "HoverShadow" && e.Empty && e.Card, $"{e.Name} carries an effect"));
+        Assert.Equal(8, withEffect.effects.Count(e => e.Card)); // four cards, two shadows each
+        Assert.All(withEffect.effects.Where(e => e.Card), e => Assert.True(e.Name is "RestShadow" or "HoverShadow" && e.Empty, $"{e.Name} carries an effect"));
+        // Every other effect is a control's own text-free layer (a Section's collapsed shadow parts, a primary button's glow).
+        Assert.All(withEffect.effects, e => Assert.True(e.Empty, $"{e.Name} carries an effect and holds content"));
+        Assert.Equal(0, withEffect.sectionShadows);
+        Assert.Equal(4, withEffect.effects.Count(e => e.Card && e.Name == "RestShadow" && e.Showing));
     }
 
     // Direction A removed the totals grid (and the KPI cards, and the demographics chart). The numbers it showed right-aligned live in the stock

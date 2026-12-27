@@ -64,7 +64,7 @@ public sealed partial class ReleaseConfigTests
         var changelog = Text("CHANGELOG.md");
         var section = Section(changelog, Version);
 
-        Assert.StartsWith("Lifestream 2.1", section, StringComparison.Ordinal);
+        Assert.StartsWith("Lifestream 2.2", section, StringComparison.Ordinal);
         Assert.True(section.Contains("### Look and feel", StringComparison.Ordinal) || section.Contains("### Fixed", StringComparison.Ordinal), "the section has a heading users know: Look and feel, or Fixed");
 
         // Release text goes public: no credential, connection string, token, e-mail address, local path or internal run folder.
