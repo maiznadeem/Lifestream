@@ -132,8 +132,10 @@ public sealed class DashboardStockViewTests
         Assert.Equal(facts.Model, facts.First);
     }
 
+    // 2.2: the dashboard's panels sit on cards with an ambient shadow, and the shadow is cast by an empty Border behind each panel (DashboardCard's
+    // RestShadow and HoverShadow), never by an effect on an element that holds text. Every other feature screen stays flat, and nothing blurs.
     [Fact]
-    public void Dashboard_Cards_AreFlat_NoBlurOrShadowEffect_InXamlOrOnTheRenderedTree_FakeApi()
+    public void Dashboard_CardShadows_AreCastByEmptyBordersBehindThePanels_NoOtherEffect_InXamlOrOnTheRenderedTree_FakeApi()
     {
         var featuresDir = Lifestream.Client.Tests.RepoPaths.Find("src/Lifestream.Desktop/Features");
         var xaml = Directory.EnumerateFiles(Path.GetFullPath(featuresDir), "*.xaml", SearchOption.AllDirectories).ToList();
@@ -142,9 +144,18 @@ public sealed class DashboardStockViewTests
         {
             var text = File.ReadAllText(file);
             Assert.DoesNotContain("BlurEffect", text, StringComparison.Ordinal);
-            Assert.DoesNotContain("DropShadowEffect", text, StringComparison.Ordinal);
-            Assert.DoesNotContain("BlurRadius", text, StringComparison.Ordinal);
             Assert.DoesNotContain("Effect=", text, StringComparison.Ordinal);
+            if (Path.GetFileName(file) == "DashboardView.xaml")
+            {
+                // The two shadows of the card template, and nothing else.
+                Assert.Equal(2, System.Text.RegularExpressions.Regex.Count(text, "<DropShadowEffect "));
+                Assert.Equal(2, System.Text.RegularExpressions.Regex.Count(text, "<Border.Effect>"));
+            }
+            else
+            {
+                Assert.DoesNotContain("DropShadowEffect", text, StringComparison.Ordinal);
+                Assert.DoesNotContain("BlurRadius", text, StringComparison.Ordinal);
+            }
         }
 
         var withEffect = StaHost.Run(() =>
@@ -154,9 +165,12 @@ public sealed class DashboardStockViewTests
             using var host = Hosted.Create(FeatureHarness.DashboardView(vm), Width, Height);
             Hosted.Await(() => vm.LoadAsync());
             host.Settle(300);
-            return host.All<UIElement>().Count(e => e.Effect is not null);
+            return host.All<UIElement>().Where(e => e.Effect is not null)
+                .Select(e => (Name: (e as FrameworkElement)?.Name, Empty: e is Border { Child: null }, Card: System.Windows.Media.VisualTreeHelper.GetParent(System.Windows.Media.VisualTreeHelper.GetParent(e)) is Lifestream.Desktop.Features.Dashboard.DashboardCard))
+                .ToList();
         });
-        Assert.Equal(0, withEffect);
+        Assert.Equal(8, withEffect.Count); // four cards, two shadows each
+        Assert.All(withEffect, e => Assert.True(e.Name is "RestShadow" or "HoverShadow" && e.Empty && e.Card, $"{e.Name} carries an effect"));
     }
 
     // Direction A removed the totals grid (and the KPI cards, and the demographics chart). The numbers it showed right-aligned live in the stock

@@ -72,9 +72,12 @@ public sealed class RenderTests
             var cell = (FrameworkElement)VisualTreeHelper.GetParent(host.All<System.Windows.Shapes.Ellipse>().First(e => e.Name == "Ring"));
             var blockBounds = matrix.IsVisible ? Hosted.BoundsOf(block, view) : Rect.Empty;
             return (Png: png, MatrixShown: matrix.IsVisible, SignIn: Hosted.BoundsOf(signIn, host.Element), Server: vm.ServerText, Layer: ThemeService.ColorOf("Color.Layer"),
-                Viewboxes: host.All<Viewbox>().Count(v => hero.IsAncestorOf(v)), Scaled: scaled, SmallestText: heroTexts.Count == 0 ? 0 : heroTexts.Min(t => t.FontSize), Cell: (cell.ActualWidth, cell.ActualHeight),
+                // The mark (LogoMark) draws its 32 x 32 artwork through a Viewbox; it has no text, so it is not a scaled part of the brand side.
+                Viewboxes: host.All<Viewbox>().Count(v => hero.IsAncestorOf(v) && !host.All<LogoMark>().Any(m => m.IsAncestorOf(v))), Scaled: scaled, SmallestText: heroTexts.Count == 0 ? 0 : heroTexts.Min(t => t.FontSize), Cell: (cell.ActualWidth, cell.ActualHeight),
                 Block: blockBounds, FormRight: Hosted.BoundsOf(formSide, view).Right, FormWidth: formSide.ActualWidth,
-                Legend: legend.IsVisible ? legend.Children.OfType<TextBlock>().Select(t => t.Text).ToList() : [], LegendDots: legend.Children.OfType<System.Windows.Shapes.Ellipse>().Select(e => e.Opacity).ToList(),
+                Legend: legend.IsVisible ? legend.Children.OfType<TextBlock>().Select(t => t.Text).ToList() : [],
+                LegendMarks: new[] { "LegendCanGive", "LegendUniversal" }.Select(n => host.Find<Grid>(n)).Select(m => (Dot: m.Children.OfType<System.Windows.Shapes.Ellipse>().First().Opacity, Shapes: m.Children.Count)).ToList(),
+                Universal: host.All<System.Windows.Shapes.Ellipse>().Count(e => e.Name == "Core" && e.IsVisible),
                 Remember: (string)host.Find<CheckBox>("RememberBox").Content);
         });
 
@@ -98,10 +101,13 @@ public sealed class RenderTests
         Assert.True(Math.Abs(leftGap - rightGap) <= 1.5, $"the compatibility block has {leftGap} on its left and {rightGap} on its right");
         Assert.True(leftGap >= 24 && facts.Block.Top >= 0 && facts.Block.Bottom <= height, $"the compatibility block is cut off: {facts.Block}");
 
-        // The two reds are explained (41): the muted dot and the full dot, each with its words.
+        // The two marks are explained (41): the muted dot and the full dot with a ruby core, each with its words. Not by colour alone (2.2): the
+        // universal mark has a second shape, its core, and the matrix shows it on the O\u2212 row and the AB+ column (8 + 8 - 1 cells).
         Assert.Equal(["Can give", "Universal: O\u2212 gives to every group, AB+ receives from every group"], facts.Legend);
-        Assert.Equal(2, facts.LegendDots.Count);
-        Assert.True(facts.LegendDots[0] < facts.LegendDots[1], "the legend's first dot is the muted red, the second the full red");
+        Assert.Equal(2, facts.LegendMarks.Count);
+        Assert.True(facts.LegendMarks[0].Dot < facts.LegendMarks[1].Dot, "the legend's first dot is the muted one, the second the full one");
+        Assert.Equal((1, 2), (facts.LegendMarks[0].Shapes, facts.LegendMarks[1].Shapes));
+        Assert.Equal(width >= 900 ? 15 : 0, facts.Universal);
     }
 
     [Theory]

@@ -273,6 +273,8 @@ separate `Border` behind the content.
 | `Flyout` | 16 / 8 / 14 % | `Elevation.Flyout.*` | Menus, combo box popups, tooltips, toasts |
 | `Dialog` | 64 / 32 / 22 % | `Elevation.Dialog.*` | Dialogs, the command palette (over a `Scrim`) |
 | `Panel` | 24 / 0 / 10 %, cast to the left | `Elevation.Panel.*` | The side panel |
+| (card, 2.2) | 12 / 2 / 5 %, in `Color.CardShadow` | `Elevation.Card.*` | The dashboard's four panels at rest (`DashboardCard`, 7.11) |
+| (card hover, 2.2) | 24 / 8 / 10 %, in `Color.CardShadow` | `Elevation.CardHover.*` | A dashboard panel under the pointer, faded in over the rest shadow |
 
 `Card` (`Controls/Card.cs`) is the 2.0 stacked-rectangle shadow card. It is still compiled and used by the 2.0 list detail panes. Do not use it in
 new code.
@@ -300,7 +302,8 @@ toasts do not animate in yet.
 When Windows "Animation effects" is off: every `Duration` resource is zero; the spinner runs once and stands still (`SpinnerRepeat` is 1); the
 skeleton is static; `SidePanel` and `ModalOverlay` appear and disappear without animation; overlay scrollbars neither fade nor widen and are shown at
 rest width while content scrolls. `Motion.ScrollIdle` is not an animation and does not drop to zero. The setting is read when the theme loads, so
-changing it while the app runs needs a restart. No staggered entrances, no load choreography.
+changing it while the app runs needs a restart. The 2.2 entrances (the sign-in form and mark, the dashboard's cards) and the sign-in hero's drifting
+stream do not play at all, and hovering a dashboard card raises it at once (7.11).
 
 ### 2.8 Breakpoints
 
@@ -1511,6 +1514,54 @@ profile pages use `MaxWidth.Settings` (960), centred, with `Section`s.
 - [ ] A skeleton is announced once as "Loading"; the load becomes an error state after 10 s.
 - [ ] Works at 125 % and 150 % text scaling: no fixed heights on text rows (`MinHeight`, not `Height`), nothing clipped at 1024 x 640.
 - [ ] Verified once with a Windows high-contrast theme (3.3).
+
+### 7.11 The sign-in screen and the dashboard (2.2 "Ruby")
+
+**Sign-in (`Auth/LoginView.xaml`).** The form on its own `Layer` at the left (560 DIP, 440 below 1280) and the brand side `Hero` at the right.
+
+- Form side: the brand row (`LogoMark` 34 and the wordmark `Wordmark`, 4.3; its automation name is "Lifestream"), the heading, the fields, Sign
+  in, the demo and the footer. The view puts the keyboard in `UsernameBox` as soon as it loads, before any animation.
+- Brand side: `Brush.Hero` fills the whole column, under the title bar too. Its lower half carries the stream (`Auth/HeroWaves.cs`): four ribbons,
+  strokes along three periods of a smooth wave, each period as wide as the panel, centred at 0.66 / 0.75 / 0.85 / 0.94 of the height, swinging
+  0.05 / 0.06 / 0.04 / 0.05 and 0.11 / 0.16 / 0.09 / 0.14 thick (shares of the height), in `HeroWave2` / `HeroWave` / `HeroWave` / `HeroWave2`. No
+  ribbon reaches above half the height (`HeroWaves.TopShare`), so the brand row stays on the bare gradient. Each ribbon is cached as a bitmap
+  (`BitmapCache`, scale 0.5) and drifts by exactly one period per loop, in `Motion.Ambient` times 1, 1.35, 0.8 and 1.7, left, right, left, right,
+  from its own phase: the loop has no seam and nothing is redrawn while it moves. It runs only while the view is loaded and shown, its window is
+  not minimized and `MotionSettings.AnimationsEnabled` is true; otherwise the ribbons stand still. It is hidden from UI Automation and hit testing.
+- `HeroBlock` is centred in `HeroContent` (`Pad.24`): the brand row `HeroBrand` (`LogoMark` 72; "Every drop, accounted for." `FontSize.Title`
+  SemiBold `OnHero`; "From donor to patient, every unit traced." `Text.Body` `OnHero2`), `Inset.B24`, then the frosted card `HeroCard`
+  (`Radius.14`): a plum scrim (`Color.HeroEnd` at 40 %) under the `HeroCard` fill with a 1 DIP `HeroCardStroke` edge, `Pad.16`. On it: the overline
+  (`FontSize.Label` SemiBold `OnHero2`), the title (`FontSize.Section` SemiBold `OnHero`), the compatibility matrix, its legend (`OnHero`, 12) and
+  the caption (`Text.Body`, `OnHero2`).
+- The matrix: 40 DIP cells in 50 DIP columns (`Inset.H5`), group labels 12 SemiBold `OnHero`, "Donor" and "Patient" in `OnHero2`. Not by colour
+  alone: can give is a filled `OnHero` dot at 78 %, cannot give an `OnHero2` ring at 70 %, a universal donor or recipient (the O− row, the AB+
+  column) a full dot with a 14 DIP `Brand` core. The legend shows the dot and the cored dot with their words.
+- Contrast: every hero text is `OnHero` or `OnHero2` and meets 4.5:1 on each stop of `Brush.Hero`; text on the card meets it with both ribbons
+  under the scrim too (`RubySignInTests`, computed from the tokens in both themes).
+- Folding (`LoginView.ApplyLayout`): the side is never scaled. When it does not fit at its natural size it sheds, in order, the caption, the
+  overline, the supporting line and the brand row; when the matrix itself does not fit, or the window is narrower than 900, the whole side folds
+  away and the form takes the window. At 1024 x 700 the card shows without the brand row.
+- Entrance, once per view: the form's parts (`BrandRow`, `HeadingBlock`, `FieldsBlock`, `SignInPart`, `DemoBlock`, `Footer`) fade in and rise
+  `Motion.PageRise` (10) over `Motion.PageEnter` (240) with `Ease.Emphasized`, `MotionSettings.Stagger` (40) apart; the mark fades in and scales
+  from 0.9 with `Ease.Pop` over `Motion.Emphasized`, two staggers in. The animations stop at their end (`FillBehavior.Stop`), so at rest every part
+  is at opacity 1 and a translate of exactly 0 and the mark at scale 1. The entrance moves holders, never a button (its own transforms stay its own).
+  The helper is `Auth/Entrance.cs`.
+- The wait card: its edge is `BrandSoftStrong`, the step picture sits on a `BrandSoft` tile (`Radius.Control`) and is drawn in `Brand` and
+  `BrandSoftStrong` (`WakeStepArt`), the active step's spinner is `Brand` (`WakeSpinner`), a finished step keeps its `Success` tick. Every text,
+  live region and automation name is unchanged. `WakingNotice` (every other waiting operation): `BrandSoft` fill, `BrandSoftStrong` edge, the sync
+  glyph in `BrandText`; the glyph and the words carry the meaning.
+
+**Dashboard (`Features/Dashboard`).** Each panel (`AttentionPanel`, `TodayPanel`, `StockPanel`, `DonationsFrame`) sits in a `DashboardCard`
+(`DashboardCard.cs`, template in `DashboardView.xaml`); the layout code places the cards, and the panels' outer margins are on the cards.
+
+- Card look: two empty `Border`s behind the panel cast the shadow, never an effect on the panel: `RestShadow` (`Elevation.Card.*`) and
+  `HoverShadow` (`Elevation.CardHover.*`, opacity 0 at rest), both `Radius.Panel` in `Color.CardShadow`.
+- Hover: the card rises `Motion.CardLift` (2) and `HoverShadow` fades in, over `Motion.Standard` with `Ease.Decelerate`; leaving brings it back to
+  exactly 0. The card is not a tab stop and has no automation peer: screen readers meet the panel.
+- Entrance: the first time the page is ready in a visit, the four cards fade in and rise in reading order with the same entrance as sign-in. A
+  refresh does not play it again; leaving the page and coming back does. With animations off nothing moves.
+- The chart reads `Color.Chart1` (donated, ruby), `Color.Chart2` (issued), `Color.ChartGrid`, `Color.ChartText` and `Color.Layer` when it draws and
+  redraws when the theme changes (`DashboardCardTests` checks both themes).
 
 ## 8. Testing
 
