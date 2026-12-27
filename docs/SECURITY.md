@@ -26,7 +26,7 @@ CI generates a throw-away SQL Server password for each run.
 
 ## How the repository is scanned
 
-- Every pull request and every push to `master`: the tracked source and configuration, and the new commits
+- Every pull request and every push to `main`: the tracked source and configuration, and the new commits
   (`.github/workflows/secret-scan.yml`, job `repository`).
 - Every Monday and on a run started by hand: the whole history, every branch and tag (job `history`). The findings that were reviewed
   and proven harmless are listed in `.gitleaksignore`, each pinned to its commit with its reason, so any new finding fails the job.

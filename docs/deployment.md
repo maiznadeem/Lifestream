@@ -97,14 +97,14 @@ All workflows are in `.github/workflows`. Only short jobs start by themselves; t
 
 | Workflow | Starts on | Checks |
 |---|---|---|
-| `ci.yml` | pull request, push to `master` | job `fast`: builds Client and Domain (warnings are errors) and runs their tests, within a 90-second budget. The `api`, `desktop` and `test-order` jobs run only when started by hand. |
-| `secret-scan.yml` | pull request, push to `master`; Mondays 04:17 UTC | the credential scanner over the source and the new commits, plus gitleaks over the history. The Monday run scans every branch and tag. |
-| `deploy-api.yml` | push to `master` that changes `src/Lifestream.Api`, `Data`, `Contracts`, `Domain` or `infra/`, unless every changed file is Markdown (`*.md`); or by hand | the CD job below |
+| `ci.yml` | pull request, push to `main` | job `fast`: builds Client and Domain (warnings are errors) and runs their tests, within a 90-second budget. The `api`, `desktop` and `test-order` jobs run only when started by hand. |
+| `secret-scan.yml` | pull request, push to `main`; Mondays 04:17 UTC | the credential scanner over the source and the new commits, plus gitleaks over the history. The Monday run scans every branch and tag. |
+| `deploy-api.yml` | push to `main` that changes `src/Lifestream.Api`, `Data`, `Contracts`, `Domain` or `infra/`, unless every changed file is Markdown (`*.md`); or by hand | the CD job below |
 | `cloudflare-ranges.yml` | Mondays 05:23 UTC; or by hand | compares `ingressAllowedRanges` in `infra/main.bicep` with `https://www.cloudflare.com/ips-v4` (`tools/check-cloudflare-ranges.sh`). Changes nothing; a failed run, which GitHub emails to the owner, means the ranges drifted or could not be read. About 10 seconds. |
 | `release.yml` | by hand only | a fallback for the desktop release (see below) |
 | `screenshots.yml`, `sync-sql-firewall.yml` | by hand only | regenerates the README screenshots; makes the SQL firewall match the environment's outbound addresses |
 
-GitHub Actions signs in to Azure with OIDC as the identity `lifestream-deployer` (federated credential for this repository's `master`
+GitHub Actions signs in to Azure with OIDC as the identity `lifestream-deployer` (federated credential for this repository's `main`
 branch, Contributor on the resource group). The repository has **no Actions secrets**. Its variables `AZURE_CLIENT_ID`,
 `AZURE_TENANT_ID` and `AZURE_SUBSCRIPTION_ID` are identifiers, not secrets.
 
@@ -123,7 +123,7 @@ secret values come from environment variables read by the parameter file. The or
 [infra/README.md](../infra/README.md). `deploy-api.yml` runs on `infra/` changes too, but only to deploy the app; it never applies the template.
 
 **Edge Worker** (Cloudflare Workers Builds, since 2026-11-22): connected to this repository.
-- **Branch:** `master`.
+- **Branch:** `main`.
 - **Root:** `/edge/api`, with no build command.
 - **Deploy command:** `npx -y wrangler@4 deploy`.
 - **Watch path:** `edge/api/*`, so only a change there deploys it. Preview builds are off.
@@ -139,9 +139,9 @@ from the latest GitHub release. Details: "How a release is made" in the [README]
 
 | Part | How |
 |---|---|
-| API | Point the app at one of the 3 kept images: `az containerapp update --subscription 88f308cf-f1e5-4e4d-b0bc-3e8b14ef9c65 -g Lifestream -n lifestream-api --image ghcr.io/maiznadeem/lifestream-api:<previous sha>`. Or revert the commit on `master`, which redeploys. Migrations only go forward, so rolling back across a schema change needs an older image that works with the newer schema. Otherwise ship a fix forward. |
+| API | Point the app at one of the 3 kept images: `az containerapp update --subscription 88f308cf-f1e5-4e4d-b0bc-3e8b14ef9c65 -g Lifestream -n lifestream-api --image ghcr.io/maiznadeem/lifestream-api:<previous sha>`. Or revert the commit on `main`, which redeploys. Migrations only go forward, so rolling back across a schema change needs an older image that works with the newer schema. Otherwise ship a fix forward. |
 | Database | Point-in-time restore, up to 7 days back (the most the free offer allows), into a new database. Then switch the connection string. |
-| Edge Worker | `npx wrangler@4 rollback` from `edge/api` (or the Worker's Deployments page in the Cloudflare dashboard) returns to the previous version at once. Reverting the commit on `master` makes Workers Builds deploy the old code. |
+| Edge Worker | `npx wrangler@4 rollback` from `edge/api` (or the Worker's Deployments page in the Cloudflare dashboard) returns to the previous version at once. Reverting the commit on `main` makes Workers Builds deploy the old code. |
 | Origin lock | For an incident only: set `OriginAuth__Mode` to `log` (`az containerapp update --subscription 88f308cf-f1e5-4e4d-b0bc-3e8b14ef9c65 -g Lifestream -n lifestream-api --set-env-vars OriginAuth__Mode=log`). Remove the ingress allow-list with `az containerapp ingress access-restriction remove --subscription 88f308cf-f1e5-4e4d-b0bc-3e8b14ef9c65 ...`. Put both back afterwards: the template's defaults are the locked state. |
 | Desktop app | Velopack only moves to a higher version. Mark a bad release as a pre-release or delete it so that no new install or update takes it, then release the fix (or the previous code) under a new, higher version. |
 | Infrastructure | Apply the template from the previous commit. Never with `--mode Complete`. |

@@ -28,7 +28,7 @@ Describe 'INFRA-13 deploy-api.yml: keyless, separate from the PR build, no build
     It 'is a separate workflow from ci.yml and does not run on pull requests' {
         $script:Deploy.Yaml.name | Should -Not -Be $script:Ci.Yaml.name
         $script:Deploy.Yaml.on.Keys | Should -Not -Contain 'pull_request'
-        $script:Deploy.Yaml.on.push.branches | Should -Contain 'master'
+        $script:Deploy.Yaml.on.push.branches | Should -Contain 'main'
         $script:Deploy.Yaml.on.Keys | Should -Contain 'workflow_dispatch'
     }
 
@@ -301,7 +301,7 @@ Describe 'tools/check-cloudflare-ranges.sh: exit 0 when the sets match, 1 on dri
 }
 
 Describe 'INFRA-01 workflows scan every built artifact' {
-    It 'secret-scan.yml scans the repository tree and history on pull requests and pushes to master, and keeps the desktop, API publish and image scans for manual runs' {
+    It 'secret-scan.yml scans the repository tree and history on pull requests and pushes to main, and keeps the desktop, API publish and image scans for manual runs' {
         $script:Scan.Yaml.on.Keys | Should -Contain 'push'
         $script:Scan.Yaml.on.Keys | Should -Contain 'pull_request'
         $script:Scan.Yaml.on.Keys | Should -Contain 'workflow_dispatch'
@@ -383,7 +383,7 @@ Describe 'automatic runs are short: one run per push, under two minutes' {
         function script:Scheduled($job) { $job.ContainsKey('if') -and [string]$job.if -match "github\.event_name == 'schedule'" }
     }
 
-    It 'no workflow starts on a tag or on a branch other than master, and only secret-scan.yml and cloudflare-ranges.yml have a schedule, once a week' {
+    It 'no workflow starts on a tag or on a branch other than main, and only secret-scan.yml and cloudflare-ranges.yml have a schedule, once a week' {
         foreach ($name in $script:All.Keys) {
             $on = $script:All[$name].Yaml.on
             if ($name -in 'secret-scan.yml', 'cloudflare-ranges.yml') {
@@ -397,7 +397,7 @@ Describe 'automatic runs are short: one run per push, under two minutes' {
                 # a bare `push:` runs on every branch and every tag
                 $on.push | Should -Not -BeNullOrEmpty -Because "$name has a bare push trigger"
                 $on.push.Keys | Should -Not -Contain 'tags' -Because $name
-                @($on.push.branches) | Should -Be @('master') -Because $name
+                @($on.push.branches) | Should -Be @('main') -Because $name
             }
         }
     }
@@ -407,13 +407,13 @@ Describe 'automatic runs are short: one run per push, under two minutes' {
         @($script:All['screenshots.yml'].Yaml.on.Keys) | Should -Be @('workflow_dispatch')
     }
 
-    # A branch is checked by its pull request and master by the push of the merge, so one push starts one run of each check;
+    # A branch is checked by its pull request and main by the push of the merge, so one push starts one run of each check;
     # the pull request number in the group makes a newer push cancel the older run.
-    It '<_> runs once per push (pull_request for branches, push for master only) and a newer push cancels the older run' -ForEach @('ci.yml', 'secret-scan.yml') {
+    It '<_> runs once per push (pull_request for branches, push for main only) and a newer push cancels the older run' -ForEach @('ci.yml', 'secret-scan.yml') {
         $y = $script:All[$_].Yaml
         $y.on.Keys | Should -Contain 'pull_request'
         $y.on.pull_request | Should -BeNullOrEmpty
-        @($y.on.push.branches) | Should -Be @('master')
+        @($y.on.push.branches) | Should -Be @('main')
         $y.concurrency.group | Should -Match 'github\.event\.pull_request\.number \|\| github\.ref'
         $y.concurrency.'cancel-in-progress' | Should -Be $true
     }
@@ -470,7 +470,7 @@ Describe 'automatic runs are short: one run per push, under two minutes' {
         # nothing that narrows the scan: no range, no other configuration, no disabled report
         foreach ($k in 'BASE_REF', 'GITLEAKS_CONFIG', 'GITLEAKS_VERSION') { $scan[0].env.Keys | Should -Not -Contain $k }
         @($steps | Where-Object { (Run $_) -match 'gitleaks' }) | Should -BeNullOrEmpty -Because 'the action runs gitleaks, no step of its own'
-        # the weekly run has its own concurrency group, so it never cancels a push to master
+        # the weekly run has its own concurrency group, so it never cancels a push to main
         $script:Scan.Yaml.concurrency.group | Should -Match 'github\.event_name'
     }
 

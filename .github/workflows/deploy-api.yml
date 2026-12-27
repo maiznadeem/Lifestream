@@ -1,6 +1,6 @@
 name: Deploy API
 
-# Separate from the PR build (ci.yml). Runs on a push to master that touches the API, its libraries or the infrastructure,
+# Separate from the PR build (ci.yml). Runs on a push to main that touches the API, its libraries or the infrastructure,
 # unless every changed file is Markdown (a docs edit must not deploy and wake the database).
 # Signs in to Azure with GitHub OIDC (no stored cloud secret; the only secret used is the built-in GITHUB_TOKEN).
 # Order: image (built, scanned, then pushed), Entra-only check, migrate job, app update, health check, prune old image versions.
@@ -14,7 +14,7 @@ name: Deploy API
 # Azure's time. A deploy is never cancelled by a newer push (a migration must not be cut off): the newer one waits for it.
 on:
   push:
-    branches: [master]
+    branches: [main]
     paths:
       - 'src/Lifestream.Api/**'
       - 'src/Lifestream.Data/**'

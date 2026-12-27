@@ -4,7 +4,7 @@ name: Screenshots
 # uploads them with their manifest as a workflow artifact. The owner copies them into the repository or the Store listing.
 #
 # Manual only (no push trigger): the generation creates its demo database on a SQL Server at localhost, which a GitHub-hosted
-# Windows runner does not have, so every run started by a push to master failed. The screenshots are regenerated locally with
+# Windows runner does not have, so every run started by a push to main failed. The screenshots are regenerated locally with
 # tools/generate-screenshots.ps1 (it writes docs/screenshots and packaging/store/screenshots) and committed. Run this workflow
 # by hand only on a runner that has a local SQL Server.
 on:

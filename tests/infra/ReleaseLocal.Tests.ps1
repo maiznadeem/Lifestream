@@ -56,7 +56,7 @@ Describe 'tools/release-local.ps1 does what the release job of release.yml does'
 
     It 'runs in the order: checks, notes, publish, scan, pack, scan, checksums, and only then anything on GitHub' {
         $order = @(
-            (At "Step 'Checks (clean tree, origin/master, version, changelog, tag)'"),
+            (At "Step 'Checks (clean tree, origin/main, version, changelog, tag)'"),
             (At "Step 'Release notes from CHANGELOG.md'"),
             (At "Step 'Publish the desktop app (self-contained, win-x64, ReadyToRun)'"),
             (At "Step 'Scan the publish folder and the publish log for credentials'"),
