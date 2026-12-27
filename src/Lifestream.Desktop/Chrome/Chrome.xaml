@@ -150,6 +150,11 @@
               <Setter TargetName="PART_Maximize" Property="Background" Value="{DynamicResource Brush.CaptionPressed}" />
               <Setter TargetName="MaximizeGlyph" Property="Opacity" Value="0.7" />
             </Trigger>
+            <Trigger Property="CaptionOnHero" Value="True">
+              <Setter TargetName="PART_Minimize" Property="Foreground" Value="{DynamicResource Brush.OnHero}" />
+              <Setter TargetName="MaximizeGlyph" Property="Foreground" Value="{DynamicResource Brush.OnHero}" />
+              <Setter TargetName="PART_Close" Property="Foreground" Value="{DynamicResource Brush.OnHero}" />
+            </Trigger>
             <Trigger Property="IsDialog" Value="True">
               <Setter TargetName="PART_Minimize" Property="Visibility" Value="Collapsed" />
               <Setter TargetName="PART_Maximize" Property="Visibility" Value="Collapsed" />

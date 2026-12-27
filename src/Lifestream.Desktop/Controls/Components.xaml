@@ -78,6 +78,9 @@
             </Grid>
           </Grid>
           <ControlTemplate.Triggers>
+            <Trigger Property="HasShadow" Value="False">
+              <Setter TargetName="PART_Shadow" Property="Visibility" Value="Collapsed" />
+            </Trigger>
             <Trigger Property="Subtitle" Value="{x:Null}">
               <Setter TargetName="SubtitleText" Property="Visibility" Value="Collapsed" />
             </Trigger>

@@ -100,9 +100,9 @@
         </Button>
         <Button x:Name="AvatarButton" Style="{DynamicResource TitleBarButton}" Width="40" Padding="0" Margin="{DynamicResource Inset.L4}" Click="OnAccountClick"
                 AutomationProperties.Name="Account menu" AutomationProperties.HelpText="{Binding DisplayName}" ToolTip="{Binding DisplayName}">
-          <!-- A 2 DIP BrandSoft ring around the avatar -->
+          <!-- A 2 DIP BrandSoftStrong ring around the avatar -->
           <Grid>
-            <Ellipse Width="30" Height="30" Fill="{DynamicResource Brush.BrandSoft}" />
+            <Ellipse Width="30" Height="30" Fill="{DynamicResource Brush.BrandSoftStrong}" />
             <controls:Avatar Initials="{Binding Initials}" IsBlood="True" Size="26" />
           </Grid>
         </Button>

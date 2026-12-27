@@ -135,7 +135,14 @@ public sealed class Section : ContentControl
     public static readonly DependencyProperty HeaderActionsProperty =
         DependencyProperty.Register(nameof(HeaderActions), typeof(object), typeof(Section), new FrameworkPropertyMetadata(null));
 
+    /// <summary>False when a wrapper draws the card shadow itself (the dashboard's <c>DashboardCard</c>), so the panel never gets two.</summary>
+    public static readonly DependencyProperty HasShadowProperty =
+        DependencyProperty.Register(nameof(HasShadow), typeof(bool), typeof(Section), new FrameworkPropertyMetadata(true));
+
     private FrameworkElement? _clipHost;
+
+    /// <summary>Whether the section draws its resting card shadow (default true).</summary>
+    public bool HasShadow { get => (bool)GetValue(HasShadowProperty); set => SetValue(HasShadowProperty, value); }
 
     /// <summary>The heading text.</summary>
     public string Header { get => (string)GetValue(HeaderProperty); set => SetValue(HeaderProperty, value); }

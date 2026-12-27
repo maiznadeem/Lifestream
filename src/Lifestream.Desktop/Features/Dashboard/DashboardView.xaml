@@ -185,7 +185,7 @@
 
         <!-- Needs attention -->
         <local:DashboardCard x:Name="AttentionCard" Grid.Row="1" Margin="{DynamicResource Inset.R20B20}">
-          <controls:Section x:Name="AttentionPanel" Header="Needs attention" Subtitle="{Binding AttentionCountText}" Padding="{DynamicResource Inset.B8}">
+          <controls:Section x:Name="AttentionPanel" HasShadow="False" Header="Needs attention" Subtitle="{Binding AttentionCountText}" Padding="{DynamicResource Inset.B8}">
             <!-- When the window has no room for every row, the list shows the most urgent ones, the count says "4 of 5", and this shows the rest (the page then scrolls). -->
             <controls:Section.HeaderActions>
               <Button x:Name="AttentionToggle" Style="{DynamicResource Button.Subtle.Small}" Content="{Binding AttentionToggleText}" Command="{Binding ToggleAttentionCommand}"
@@ -221,7 +221,7 @@
 
         <!-- Today's appointments -->
         <local:DashboardCard x:Name="TodayCard" Grid.Row="1" Grid.Column="2" Margin="{DynamicResource Inset.B20}">
-          <controls:Section x:Name="TodayPanel" Header="Today&#x2019;s appointments" Padding="0">
+          <controls:Section x:Name="TodayPanel" HasShadow="False" Header="Today&#x2019;s appointments" Padding="0">
             <controls:Section.HeaderActions>
               <TextBlock Text="{Binding TodaySeenText}" FontSize="{DynamicResource FontSize.Label}" Foreground="{DynamicResource Brush.Ink3}" VerticalAlignment="Center" />
             </controls:Section.HeaderActions>
@@ -256,7 +256,7 @@
           </Grid.RowDefinitions>
 
           <local:DashboardCard x:Name="StockCard">
-            <controls:Section x:Name="StockPanel" Header="Stock by blood group" Subtitle="{Binding StockTotalText}" Padding="{DynamicResource Inset.L18T6R18B14}">
+            <controls:Section x:Name="StockPanel" HasShadow="False" Header="Stock by blood group" Subtitle="{Binding StockTotalText}" Padding="{DynamicResource Inset.L18T6R18B14}">
               <controls:Section.HeaderActions>
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center" TextElement.FontSize="{DynamicResource FontSize.Caption}" TextElement.Foreground="{DynamicResource Brush.Ink3}">
                   <Border Width="12" Height="8" CornerRadius="{DynamicResource Radius.2}" Background="{DynamicResource Brush.WarningHatch}" Margin="{DynamicResource Inset.R6}" VerticalAlignment="Center" />

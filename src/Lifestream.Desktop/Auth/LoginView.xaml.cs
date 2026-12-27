@@ -67,6 +67,7 @@ public partial class LoginView : UserControl
 
         // Focus first, never after the entrance: a person can type their username the moment the window appears.
         UsernameBox.Focus();
+        SetCaptionOnHero(Hero.Visibility == Visibility.Visible);
         if (!_entered)
         {
             _entered = true;
@@ -74,7 +75,20 @@ public partial class LoginView : UserControl
         }
     }
 
-    private void OnUnloaded(object sender, RoutedEventArgs e) => StopEntrance();
+    private void OnUnloaded(object sender, RoutedEventArgs e)
+    {
+        StopEntrance();
+        SetCaptionOnHero(false);
+    }
+
+    /// <summary>The window's caption buttons sit over the hero while it shows: they draw in OnHero then, and in Ink again once it folds or this view goes.</summary>
+    private void SetCaptionOnHero(bool onHero)
+    {
+        if (Window.GetWindow(this) is Chrome.ChromeWindow window)
+        {
+            window.CaptionOnHero = onHero;
+        }
+    }
 
     /// <summary>
     /// The form's parts fade in and rise one after another (Motion.PageEnter, MotionSettings.Stagger apart, Ease.Emphasized), and the mark fades in
@@ -182,6 +196,7 @@ public partial class LoginView : UserControl
         }
 
         Hero.Visibility = wide ? Visibility.Visible : Visibility.Collapsed;
+        SetCaptionOnHero(wide && IsLoaded);
         HeroColumn.Width = wide ? new GridLength(1, GridUnitType.Star) : new GridLength(0);
         FormColumn.Width = wide ? new GridLength(formWidth) : new GridLength(1, GridUnitType.Star);
         FormSide.BorderThickness = wide ? ThemeTokens.Inset("Inset.R1") : new Thickness(0);

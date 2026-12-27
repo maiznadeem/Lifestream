@@ -11,7 +11,7 @@
   </ResourceDictionary.MergedDictionaries>
 
   <!-- Sidebar destination (2.2 Ruby): 36 DIP tall, radius 6, the icon then the title, a count pill at the right. Under the pointer a quiet layer fades in
-       (Motion.Fast) and the icon nudges 2 DIP right (back to exactly 0 when the pointer leaves). Selected: a ruby-tinted fill (BrandSoft, edged in
+       (Motion.Fast) and the icon nudges 2 DIP right (back to exactly 0 when the pointer leaves). Selected: a ruby-tinted fill (BrandSoftStrong, edged in
        BrandSoftStrong), the icon filled and in Accent, the label SemiBold, and a 3 DIP Brand bar at the left edge that pops in (ScaleY 0 to 1, Ease.Pop,
        Motion.Standard) each time the item becomes selected. The bar and padding are always there (transparent when not selected), so hover and selection
        change colour only and nothing shifts (SHELL-27). The label and the count follow ShellView.NavTextOpacity, which the drawer fades. A RadioButton
@@ -72,7 +72,7 @@
               </VisualStateGroup>
             </VisualStateManager.VisualStateGroups>
             <Border x:Name="HoverLayer" Opacity="0" CornerRadius="{StaticResource Radius.Control}" Background="{DynamicResource Brush.CaptionPressed}" />
-            <assist:CrispBorder x:Name="Selected" Opacity="0" CornerRadius="{StaticResource Radius.Control}" Background="{DynamicResource Brush.BrandSoft}" BorderBrush="{DynamicResource Brush.BrandSoftStrong}" BorderThickness="1" />
+            <assist:CrispBorder x:Name="Selected" Opacity="0" CornerRadius="{StaticResource Radius.Control}" Background="{DynamicResource Brush.BrandSoftStrong}" BorderBrush="{DynamicResource Brush.BrandSoftStrong}" BorderThickness="1" />
             <Border x:Name="Bar" Width="3" HorizontalAlignment="Left" Margin="{DynamicResource Inset.V10}" CornerRadius="{DynamicResource Radius.2}" Background="Transparent" RenderTransformOrigin="0.5,0.5">
               <Border.RenderTransform>
                 <ScaleTransform />
@@ -179,7 +179,7 @@
               </VisualStateGroup>
             </VisualStateManager.VisualStateGroups>
             <Border x:Name="HoverLayer" Opacity="0" CornerRadius="{StaticResource Radius.Control}" Background="{DynamicResource Brush.CaptionPressed}" />
-            <assist:CrispBorder x:Name="Selected" Opacity="0" CornerRadius="{StaticResource Radius.Control}" Background="{DynamicResource Brush.BrandSoft}" BorderBrush="{DynamicResource Brush.BrandSoftStrong}" BorderThickness="1" />
+            <assist:CrispBorder x:Name="Selected" Opacity="0" CornerRadius="{StaticResource Radius.Control}" Background="{DynamicResource Brush.BrandSoftStrong}" BorderBrush="{DynamicResource Brush.BrandSoftStrong}" BorderThickness="1" />
             <Border x:Name="Bar" Width="3" HorizontalAlignment="Left" Margin="{DynamicResource Inset.V10}" CornerRadius="{DynamicResource Radius.2}" Background="Transparent" RenderTransformOrigin="0.5,0.5">
               <Border.RenderTransform>
                 <ScaleTransform />
