@@ -25,9 +25,13 @@ namespace Lifestream.Desktop.Tests.Features;
 public static class DemoData2
 {
     /// <summary>A day two weeks from today: the day the fake clinic offers times on (it must never be in the past, whenever the tests run).</summary>
-    public static DateOnly BookingDay => DateOnly.FromDateTime(DateTime.Today).AddDays(14);
+    // Dates the views compare with the real clock are given from today, so the tests do not expire (the fixed 1 December slots turned "Past",
+    // and the 45-days-ago donation became eligible, once the real date passed them).
+    private static DateOnly RealToday => DateOnly.FromDateTime(DateTime.Today);
 
-    public static DateTime Slot(int i) => new DateTime(2026, 12, 1, 9, 0, 0, DateTimeKind.Utc).AddDays(i / 3).AddMinutes(30 * (i % 6));
+    public static DateOnly BookingDay => RealToday.AddDays(14);
+
+    public static DateTime Slot(int i) => RealToday.AddDays(12).ToDateTime(new TimeOnly(9, 0), DateTimeKind.Utc).AddDays(i / 3).AddMinutes(30 * (i % 6));
 
     public static AppointmentListItem AppointmentRow(int i) =>
         new(i, 100 + i, DemoData.Name(i), DemoData.Type(i), new DateTime(2026, 11, 10, 8, 0, 0, DateTimeKind.Utc).AddHours(i), Slot(i), (AppointmentStatus)(i % 5 == 0 ? 2 : i % 7 == 0 ? 3 : i % 4 == 0 ? 1 : 0));
@@ -110,7 +114,7 @@ public static class DemoData2
 
     public static DonorDetail Donor(int id, bool recentlyDonated) =>
         new(id, DemoData.Name(1), new DateOnly(1990, 5, 17), Gender.Female, BloodType.OPos, DemoData.Phone(1), "12 Example Street, Demo City", DonorFrequency.Regular,
-            DemoData.Today.AddDays(recentlyDonated ? -45 : -200), "rv-d1");
+            RealToday.AddDays(recentlyDonated ? -45 : -200), "rv-d1");
 
     /// <summary>Scripts the fake API with a page of every part 2 list, the details, slots, stock, photos and the profile.</summary>
     public static void Configure(FakeApiClient fake, int appointmentTotal = 86, int requestTotal = 40, int receiptTotal = 120, int staffTotal = 110)
