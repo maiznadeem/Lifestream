@@ -87,13 +87,14 @@ public sealed class VisualPolishTests
             box.Focus();
             host.Settle(300);
             var underlineFocused = underline.Opacity;
+            var underlineGrown = ((ScaleTransform)underline.RenderTransform).ScaleX; // 2.2: the bar grows from the centre to the full width
             var focusedBar = ((SolidColorBrush)underline.Background).Color; // direction A: focus is a 2 px bar along the bottom of the field, not a recoloured border
             box.Text = "Ayşe";
             host.Settle(50);
 
             return (control, rest.CornerRadius, ButtonAssist.GetHoverBackground(button) is not null, hoverBefore, hoverAfter, ring.IsVisible, ring.CornerRadius,
                 boxBorder.CornerRadius, hoverFill.Background is not null, placeholderShown, placeholder.Text, placeholder.IsVisible, box.IsKeyboardFocusWithin, underlineFocused,
-                focusedBar, (Color)host.Element.FindResource("Color.Focus"), (CornerRadius)host.Element.FindResource("Radius.Panel"));
+                focusedBar, (Color)host.Element.FindResource("Color.Brand"), (CornerRadius)host.Element.FindResource("Radius.Panel"), underlineGrown);
         });
 
         Assert.Equal(new CornerRadius(6), facts.control);      // direction A: 6 for controls
@@ -111,7 +112,8 @@ public sealed class VisualPolishTests
         if (facts.Item13)
         {
             Assert.Equal(1, facts.underlineFocused, 2);        // the 2 px bar under a focused field...
-            Assert.Equal(facts.Item16, facts.focusedBar);      // ...in the Focus colour
+            Assert.Equal(facts.Item16, facts.focusedBar);      // ...in the Brand ruby (2.2; the keyboard ring stays Focus)
+            Assert.Equal(1, facts.underlineGrown, 3);          // ...grown to the whole width
         }
 
         Assert.Equal(new CornerRadius(8), facts.Item17);       // panels and cards: 8 (dialogs are Radius.Dialog, 12)

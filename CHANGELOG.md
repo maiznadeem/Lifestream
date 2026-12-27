@@ -2,6 +2,27 @@
 
 All notable changes to Lifestream are listed here. The section of a version is also the text of its release on the GitHub Releases page.
 
+## [2.2.0] - 2026-12-27
+
+Lifestream 2.2.0 is a new look: a red-cell logo, a ruby colour scheme, modern icons and motion throughout, built to stay readable and calm.
+
+### Look and feel
+
+- A new logo, a red blood cell, on the app icon, the sign-in window, the sidebar and the title bar. The name reads "Life" in ink and "stream" in ruby.
+- A ruby colour scheme in light and dark themes. Every text and icon colour still meets the 4.5:1 contrast standard, and high-contrast mode uses the Windows colours.
+- New icons throughout, from Microsoft's Fluent UI System Icons. The selected sidebar item shows the filled version, and empty lists show a picture for the screen they are on.
+- The sign-in window has a ruby panel with slow, soft waves, the blood-type compatibility table on a frosted card, and a form whose parts fade in one after another. The cursor is in the username box straight away.
+- The sidebar folds to icons and back smoothly (Ctrl+B). Hovering an item nudges its icon, and the selected item has a ruby tint and bar.
+- Pages fade and rise into place. Menus, lists and tooltips drop in, and dialogs and the command palette grow in over a dimmed background. Toasts rise in and slide away.
+- Primary buttons have a soft ruby glow. Text fields show a ruby bar when focused, and check marks, radio buttons and switches are ruby and pop in.
+- Dashboard panels sit on soft shadows, lift slightly under the pointer and appear one after another.
+- With Windows animation effects off, nothing moves: every change happens at once and the waves stand still.
+
+### Fixed
+
+- The dashboard kept showing old figures after you left it and came back. It now updates again.
+- Moves to .NET 11.0.1, which fixes two high-severity denial-of-service issues in the runtime.
+
 ## [2.1.9] - 2026-11-22
 
 Lifestream 2.1.9 explains a server that is waking up, step by step, and no longer mistakes a slow wake for a lost connection.

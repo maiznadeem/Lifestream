@@ -62,7 +62,8 @@
     <!-- Title bar: the mark and name over the sidebar, then the search field (it opens the palette), notifications and the account. -->
     <StackPanel x:Name="TitleMark" Grid.ColumnSpan="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="{DynamicResource Inset.L16}">
       <controls:LogoMark Width="20" Height="20" Margin="{DynamicResource Inset.R10}" />
-      <TextBlock x:Name="Wordmark" Text="Lifestream" FontSize="{DynamicResource FontSize.Body}" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Ink}" VerticalAlignment="Center" />
+      <!-- The wordmark: "Life" in Ink and "stream" in BrandText, both SemiBold, in one TextBlock so its text and name stay "Lifestream". -->
+      <TextBlock x:Name="Wordmark" FontSize="{DynamicResource FontSize.Body}" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Ink}" VerticalAlignment="Center"><Run Text="Life" /><Run Text="stream" Foreground="{DynamicResource Brush.BrandText}" /></TextBlock>
     </StackPanel>
     <Grid Grid.Column="1" Margin="{DynamicResource Inset.L14}">
       <Grid.ColumnDefinitions>
@@ -88,13 +89,22 @@
                 AutomationProperties.Name="{Binding NotificationsSummary}" AutomationProperties.HelpText="Shows what needs attention" ToolTip="{Binding NotificationsSummary}">
           <Grid>
             <controls:Icon Kind="Bell" Size="16" />
+            <!-- The dot grows and settles once when the count goes up (ShellView.PulseBell); never a loop. -->
             <Ellipse x:Name="BellDot" Width="6" Height="6" Fill="{DynamicResource Brush.Critical}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="{DynamicResource Inset.TN1RN1}"
-                     Visibility="{Binding HasNotifications, Converter={StaticResource BoolToVisibility}}" />
+                     Visibility="{Binding HasNotifications, Converter={StaticResource BoolToVisibility}}" RenderTransformOrigin="0.5,0.5">
+              <Ellipse.RenderTransform>
+                <ScaleTransform x:Name="BellPulse" />
+              </Ellipse.RenderTransform>
+            </Ellipse>
           </Grid>
         </Button>
         <Button x:Name="AvatarButton" Style="{DynamicResource TitleBarButton}" Width="40" Padding="0" Margin="{DynamicResource Inset.L4}" Click="OnAccountClick"
                 AutomationProperties.Name="Account menu" AutomationProperties.HelpText="{Binding DisplayName}" ToolTip="{Binding DisplayName}">
-          <controls:Avatar Initials="{Binding Initials}" IsBlood="True" Size="26" />
+          <!-- A 2 DIP BrandSoftStrong ring around the avatar -->
+          <Grid>
+            <Ellipse Width="30" Height="30" Fill="{DynamicResource Brush.BrandSoftStrong}" />
+            <controls:Avatar Initials="{Binding Initials}" IsBlood="True" Size="26" />
+          </Grid>
         </Button>
       </StackPanel>
     </Grid>
@@ -105,7 +115,7 @@
               AutomationProperties.Name="Account menu" AutomationProperties.HelpText="{Binding DisplayName}" ToolTip="Account menu">
         <StackPanel Orientation="Horizontal">
           <controls:Avatar Initials="{Binding Initials}" IsBlood="True" Size="32" />
-          <StackPanel x:Name="AccountText" Margin="{DynamicResource Inset.L10}" VerticalAlignment="Center">
+          <StackPanel x:Name="AccountText" Margin="{DynamicResource Inset.L10}" VerticalAlignment="Center" Opacity="{Binding (shell:ShellView.NavTextOpacity), RelativeSource={RelativeSource Self}}">
             <TextBlock Text="{Binding DisplayName}" FontSize="{DynamicResource FontSize.Label}" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Ink}" TextTrimming="CharacterEllipsis" MaxWidth="150" />
             <TextBlock Text="{Binding UserSubtitle}" FontSize="{DynamicResource FontSize.Caption}" Foreground="{DynamicResource Brush.Ink3}" TextTrimming="CharacterEllipsis" MaxWidth="150" />
           </StackPanel>
@@ -191,11 +201,16 @@
 
         <!-- The title of a screen that has no page header of its own yet (screens not yet rebuilt to direction A). -->
         <TextBlock x:Name="LegacyTitle" Grid.Row="2" Style="{DynamicResource Text.Title}" Text="{Binding PageTitle}" Margin="{DynamicResource Inset.L32T24R32}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"
-                   AutomationProperties.HeadingLevel="Level1" />
+                   AutomationProperties.HeadingLevel="Level1" RenderTransform="{Binding RenderTransform, ElementName=PageHost}" />
 
-        <!-- The page: one view per visit, created from the view model by the locator and given that view model as its DataContext. -->
+        <!-- The page: one view per visit, created from the view model by the locator and given that view model as its DataContext. A new page fades in
+             and rises Motion.PageRise (ShellView.EnterPage); the transform is back to exactly identity when it lands. -->
         <ContentControl x:Name="PageHost" Grid.Row="3" Margin="{DynamicResource Inset.L32T20R32B24}" Content="{Binding CurrentPage}" ContentTemplateSelector="{x:Static services:ViewLocator.Instance}" IsTabStop="False" Focusable="False"
-                        HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+                        HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+          <ContentControl.RenderTransform>
+            <TranslateTransform x:Name="PageRise" />
+          </ContentControl.RenderTransform>
+        </ContentControl>
         <controls:ToastHost Grid.Row="3" DataContext="{Binding Toasts}" ItemsSource="{Binding Toasts}" />
       </Grid>
     </Border>

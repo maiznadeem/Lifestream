@@ -7,6 +7,8 @@ namespace Lifestream.Desktop.Features.Dialogs;
 /// <summary>A modal window for a <see cref="DialogViewModel"/>. It closes when the view model asks to; Esc, the Cancel button and the X all go through the view model's cancel command.</summary>
 public partial class FormDialogWindow : ChromeWindow
 {
+    private readonly System.Windows.Media.ScaleTransform _grow = new();
+
     public FormDialogWindow()
     {
         InitializeComponent();
@@ -18,7 +20,14 @@ public partial class FormDialogWindow : ChromeWindow
                 System.Windows.Automation.AutomationProperties.SetName(this, vm.Title);
             }
         };
-        Loaded += (_, _) => MoveFocus(new TraversalRequest(FocusNavigationDirection.First));
+        Loaded += (_, _) =>
+        {
+            // The 2.2 entrance: the dialog fades and grows from 0.96 into place (none with animations off); focus moves in at once.
+            Host.RenderTransformOrigin = new System.Windows.Point(0.5, 0.5);
+            Host.RenderTransform = _grow;
+            Lifestream.Desktop.Controls.ComponentHelpers.GrowIn(Host, _grow);
+            MoveFocus(new TraversalRequest(FocusNavigationDirection.First));
+        };
         Closing += OnClosing;
     }
 

@@ -22,7 +22,7 @@
   <Thickness x:Key="Components.Pad.DialogTitle">24,20,24,0</Thickness>
   <Thickness x:Key="Components.Pad.DialogFooter">24,16,24,16</Thickness>
 
-  <!-- Section: a Layer panel with a header row (heading, muted subtitle, actions) and the content clipped to the rounded corners (PART_ClipHost, clipped by Section). -->
+  <!-- Section: a Layer panel with a faint card shadow behind it (Elevation.Card) and a header row (heading, muted subtitle, actions) and the content clipped to the rounded corners (PART_ClipHost, clipped by Section). -->
   <Style TargetType="controls:Section">
     <Setter Property="Focusable" Value="False" />
     <Setter Property="IsTabStop" Value="False" />
@@ -32,34 +32,55 @@
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="controls:Section">
-          <controls:CrispBorder Background="{DynamicResource Brush.Layer}" BorderBrush="{DynamicResource Brush.Stroke}" BorderThickness="1"
-                                CornerRadius="{StaticResource Radius.Panel}">
-            <Grid>
-              <Grid.RowDefinitions>
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="*" />
-              </Grid.RowDefinitions>
-              <Grid x:Name="HeaderRow" Margin="{StaticResource Pad.PanelHeader}">
-                <Grid.ColumnDefinitions>
-                  <ColumnDefinition Width="Auto" />
-                  <ColumnDefinition Width="Auto" />
-                  <ColumnDefinition Width="*" />
-                  <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
-                <TextBlock x:Name="HeaderText" Style="{StaticResource Text.Heading}" Text="{TemplateBinding Header}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"
-                           VerticalAlignment="Center" AutomationProperties.HeadingLevel="Level2" />
-                <TextBlock x:Name="SubtitleText" Grid.Column="1" Style="{StaticResource Text.Secondary}" Foreground="{DynamicResource Brush.Ink3}"
-                           Text="{TemplateBinding Subtitle}" TextWrapping="NoWrap" VerticalAlignment="Center" Margin="{StaticResource Components.Gap.Subtitle}" />
-                <ContentPresenter x:Name="ActionsHost" Grid.Column="3" Content="{TemplateBinding HeaderActions}" VerticalAlignment="Center"
-                                  Margin="{StaticResource Inset.L12}" />
-              </Grid>
-              <Grid x:Name="PART_ClipHost" Grid.Row="1">
-                <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                  VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
-              </Grid>
+          <!-- The root stays put and is the hit area; PART_LiftHost is what controls:Lift.OnHover raises. The card shadows are layers behind the panel
+               (no text in them): PART_Shadow at rest, PART_ShadowHover (collapsed) for a lifted card. -->
+          <Grid Background="Transparent">
+            <Grid x:Name="PART_LiftHost">
+              <Border x:Name="PART_Shadow" Background="{DynamicResource Brush.Layer}" CornerRadius="{StaticResource Radius.Panel}" IsHitTestVisible="False">
+                <Border.Effect>
+                  <DropShadowEffect Direction="270" Color="{DynamicResource Color.CardShadow}" BlurRadius="{StaticResource Elevation.Card.Blur}"
+                                    ShadowDepth="{StaticResource Elevation.Card.Offset}" Opacity="{StaticResource Elevation.Card.Opacity}" />
+                </Border.Effect>
+              </Border>
+              <Border x:Name="PART_ShadowHover" Visibility="Collapsed" Opacity="0" Background="{DynamicResource Brush.Layer}" CornerRadius="{StaticResource Radius.Panel}" IsHitTestVisible="False">
+                <Border.Effect>
+                  <DropShadowEffect Direction="270" Color="{DynamicResource Color.CardShadow}" BlurRadius="{StaticResource Elevation.CardHover.Blur}"
+                                    ShadowDepth="{StaticResource Elevation.CardHover.Offset}" Opacity="{StaticResource Elevation.CardHover.Opacity}" />
+                </Border.Effect>
+              </Border>
+              <controls:CrispBorder Background="{DynamicResource Brush.Layer}" BorderBrush="{DynamicResource Brush.Stroke}" BorderThickness="1"
+                                    CornerRadius="{StaticResource Radius.Panel}">
+                <Grid>
+                  <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                  </Grid.RowDefinitions>
+                  <Grid x:Name="HeaderRow" Margin="{StaticResource Pad.PanelHeader}">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="Auto" />
+                      <ColumnDefinition Width="Auto" />
+                      <ColumnDefinition Width="*" />
+                      <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock x:Name="HeaderText" Style="{StaticResource Text.Heading}" Text="{TemplateBinding Header}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"
+                               VerticalAlignment="Center" AutomationProperties.HeadingLevel="Level2" />
+                    <TextBlock x:Name="SubtitleText" Grid.Column="1" Style="{StaticResource Text.Secondary}" Foreground="{DynamicResource Brush.Ink3}"
+                               Text="{TemplateBinding Subtitle}" TextWrapping="NoWrap" VerticalAlignment="Center" Margin="{StaticResource Components.Gap.Subtitle}" />
+                    <ContentPresenter x:Name="ActionsHost" Grid.Column="3" Content="{TemplateBinding HeaderActions}" VerticalAlignment="Center"
+                                      Margin="{StaticResource Inset.L12}" />
+                  </Grid>
+                  <Grid x:Name="PART_ClipHost" Grid.Row="1">
+                    <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                      VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+                  </Grid>
+                </Grid>
+              </controls:CrispBorder>
             </Grid>
-          </controls:CrispBorder>
+          </Grid>
           <ControlTemplate.Triggers>
+            <Trigger Property="HasShadow" Value="False">
+              <Setter TargetName="PART_Shadow" Property="Visibility" Value="Collapsed" />
+            </Trigger>
             <Trigger Property="Subtitle" Value="{x:Null}">
               <Setter TargetName="SubtitleText" Property="Visibility" Value="Collapsed" />
             </Trigger>
@@ -250,7 +271,7 @@
     </Style.Triggers>
   </Style>
 
-  <!-- Avatar: a circle of Size (font size set by the control); initials, or a photo (Photo) over them. -->
+  <!-- Avatar: a circle of Size (font size set by the control); initials, or a photo (Photo) over them. The disc draws BorderBrush as a 1 px ring (none by default). -->
   <Style TargetType="controls:Avatar">
     <Setter Property="Focusable" Value="False" />
     <Setter Property="IsTabStop" Value="False" />
@@ -262,11 +283,12 @@
     <Setter Property="FontWeight" Value="SemiBold" />
     <Setter Property="Background" Value="{DynamicResource Brush.Selected}" />
     <Setter Property="Foreground" Value="{DynamicResource Brush.Ink2}" />
+    <Setter Property="BorderBrush" Value="Transparent" />
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="controls:Avatar">
           <Grid SnapsToDevicePixels="True">
-            <Ellipse Fill="{TemplateBinding Background}" />
+            <Ellipse Fill="{TemplateBinding Background}" Stroke="{TemplateBinding BorderBrush}" StrokeThickness="1" />
             <TextBlock x:Name="InitialsText" Text="{TemplateBinding Initials}" Foreground="{TemplateBinding Foreground}" TextWrapping="NoWrap" HorizontalAlignment="Center" VerticalAlignment="Center" />
             <Ellipse x:Name="Photo" Visibility="Collapsed">
               <Ellipse.Fill>
@@ -285,18 +307,22 @@
       </Setter.Value>
     </Setter>
     <Style.Triggers>
-      <!-- A selected table row is filled with Selected, the avatar's own colour: there the disc is Layer, so it does not vanish behind its letters. -->
+      <!-- The blood avatar (2.2): BrandText initials on BrandSoft inside a faint BrandSoftStrong ring. -->
+      <Trigger Property="IsBlood" Value="True">
+        <Setter Property="Background" Value="{DynamicResource Brush.BrandSoft}" />
+        <Setter Property="Foreground" Value="{DynamicResource Brush.BrandText}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Brush.BrandSoftStrong}" />
+      </Trigger>
+      <!-- A selected table row is filled with Selected, the avatar's own colour (and BrandSoft's): there the disc is Layer, so it does not vanish behind its
+           letters. Last, so it wins over the blood colours too. -->
       <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=DataGridRow}, FallbackValue=False}" Value="True">
         <Setter Property="Background" Value="{DynamicResource Brush.Layer}" />
       </DataTrigger>
-      <Trigger Property="IsBlood" Value="True">
-        <Setter Property="Background" Value="{DynamicResource Brush.BloodSoft}" />
-        <Setter Property="Foreground" Value="{DynamicResource Brush.Blood}" />
-      </Trigger>
     </Style.Triggers>
   </Style>
 
-  <!-- ElevatedSurface: Layer, 1 px Stroke, and the shadow of its Level drawn by a Border behind (one per level, only the matching one is visible; none contains text). -->
+  <!-- ElevatedSurface: Layer, 1 px Stroke, and the shadow of its Level drawn by a Border behind (one per level, only the matching one is visible; none contains text).
+       Level Card is a resting card: PART_Shadow, plus PART_ShadowHover and PART_LiftHost for controls:Lift.OnHover. -->
   <Style TargetType="controls:ElevatedSurface">
     <Setter Property="Focusable" Value="False" />
     <Setter Property="IsTabStop" Value="False" />
@@ -309,7 +335,7 @@
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="controls:ElevatedSurface">
-          <Grid>
+          <Grid Background="Transparent">
             <Border x:Name="ShadowFlyout" Visibility="Collapsed" Background="{DynamicResource Brush.Layer}" CornerRadius="{TemplateBinding CornerRadius}" IsHitTestVisible="False">
               <Border.Effect>
                 <DropShadowEffect Direction="270" Color="{DynamicResource Color.Shadow}" BlurRadius="{StaticResource Elevation.Flyout.Blur}"
@@ -328,10 +354,24 @@
                                   ShadowDepth="0" Opacity="{StaticResource Elevation.Panel.Opacity}" />
               </Border.Effect>
             </Border>
-            <controls:CrispBorder Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
-                                  CornerRadius="{TemplateBinding CornerRadius}" Padding="{TemplateBinding Padding}">
-              <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
-            </controls:CrispBorder>
+            <Grid x:Name="PART_LiftHost">
+              <Border x:Name="PART_Shadow" Visibility="Collapsed" Background="{DynamicResource Brush.Layer}" CornerRadius="{TemplateBinding CornerRadius}" IsHitTestVisible="False">
+                <Border.Effect>
+                  <DropShadowEffect Direction="270" Color="{DynamicResource Color.CardShadow}" BlurRadius="{StaticResource Elevation.Card.Blur}"
+                                    ShadowDepth="{StaticResource Elevation.Card.Offset}" Opacity="{StaticResource Elevation.Card.Opacity}" />
+                </Border.Effect>
+              </Border>
+              <Border x:Name="PART_ShadowHover" Visibility="Collapsed" Opacity="0" Background="{DynamicResource Brush.Layer}" CornerRadius="{TemplateBinding CornerRadius}" IsHitTestVisible="False">
+                <Border.Effect>
+                  <DropShadowEffect Direction="270" Color="{DynamicResource Color.CardShadow}" BlurRadius="{StaticResource Elevation.CardHover.Blur}"
+                                    ShadowDepth="{StaticResource Elevation.CardHover.Offset}" Opacity="{StaticResource Elevation.CardHover.Opacity}" />
+                </Border.Effect>
+              </Border>
+              <controls:CrispBorder Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                                    CornerRadius="{TemplateBinding CornerRadius}" Padding="{TemplateBinding Padding}">
+                <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+              </controls:CrispBorder>
+            </Grid>
           </Grid>
           <ControlTemplate.Triggers>
             <Trigger Property="Level" Value="Flyout">
@@ -342,6 +382,9 @@
             </Trigger>
             <Trigger Property="Level" Value="Panel">
               <Setter TargetName="ShadowPanel" Property="Visibility" Value="Visible" />
+            </Trigger>
+            <Trigger Property="Level" Value="Card">
+              <Setter TargetName="PART_Shadow" Property="Visibility" Value="Visible" />
             </Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
@@ -478,7 +521,7 @@
     </Setter>
   </Style>
 
-  <!-- ProgressBar: a 4 tall Well track with a Primary fill, radius 2. Indeterminate: a 30 % segment slides left to right over 1.4 s (a gradient brush with hard stops whose
+  <!-- ProgressBar: a 4 tall Well track with a Brand (ruby) fill, radius 2. Indeterminate: a 30 % segment slides left to right over 1.4 s (a gradient brush with hard stops whose
        RelativeTransform moves); with animations off it rests in the middle. -->
   <Style TargetType="ProgressBar">
     <Setter Property="Height" Value="4" />
@@ -486,7 +529,7 @@
     <Setter Property="Maximum" Value="100" />
     <Setter Property="IsTabStop" Value="False" />
     <Setter Property="Background" Value="{DynamicResource Brush.Well}" />
-    <Setter Property="Foreground" Value="{DynamicResource Brush.Primary}" />
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Brand}" />
     <Setter Property="BorderThickness" Value="0" />
     <Setter Property="Template">
       <Setter.Value>
@@ -501,8 +544,8 @@
                     <TranslateTransform x:Name="SegmentSlide" X="0" />
                   </LinearGradientBrush.RelativeTransform>
                   <GradientStop Color="Transparent" Offset="0.35" />
-                  <GradientStop Color="{DynamicResource Color.Primary}" Offset="0.35" />
-                  <GradientStop Color="{DynamicResource Color.Primary}" Offset="0.65" />
+                  <GradientStop Color="{DynamicResource Color.Brand}" Offset="0.35" />
+                  <GradientStop Color="{DynamicResource Color.Brand}" Offset="0.65" />
                   <GradientStop Color="Transparent" Offset="0.65" />
                 </LinearGradientBrush>
               </Border.Background>

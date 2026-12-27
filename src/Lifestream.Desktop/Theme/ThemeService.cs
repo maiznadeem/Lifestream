@@ -154,8 +154,12 @@ public static class ThemeService
             Color mapped = name switch
             {
                 "Primary" or "PrimaryHover" or "PrimaryPressed" or "SelectedBar" or "Focus" or "Blood" or "Critical" or "Success" or "Warning" or "Info" or "Chart1" or "Chart2" => highlight,
-                "OnPrimary" or "OnPrimaryPressed" or "OnCloseHover" => highlightText,
-                "Ink" or "TextPrimary" => text,
+                // The 2.2 brand: every ruby fill, the logo and the accent become the highlight, flat (the gradients become solid brushes below).
+                "Brand" or "BrandHover" or "BrandPressed" or "BrandText" or "Accent" or "PrimaryFill" or "PrimaryFillHover" or "PrimaryStart" or "PrimaryEnd"
+                    or "PrimaryHoverStart" or "PrimaryHoverEnd" or "LogoFill" or "LogoStart" or "LogoEnd" => highlight,
+                "OnPrimary" or "OnPrimaryPressed" or "OnCloseHover" or "OnBrand" or "LogoShine" => highlightText,
+                // The sign-in hero becomes the window, so its words become window text.
+                "Ink" or "TextPrimary" or "OnHero" or "OnHero2" or "HeroCardStroke" => text,
                 "Ink2" or "Ink3" or "TextSecondary" or "TextMuted" or "TextDisabled" or "StrokeStrong" or "Stroke2" or "ChartText" => gray,
                 "Stroke" or "BorderSubtle" or "ChartGrid" => text,
                 "Hover" or "Selected" or "SurfaceHover" or "SurfacePressed" or "SurfaceSelected" => control,

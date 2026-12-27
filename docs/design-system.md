@@ -1,4 +1,4 @@
-# Lifestream design system, direction A "Ward"
+# Lifestream design system, direction A "Ward" in the 2.2 "Ruby" brand
 
 Lifestream's desktop UI is calm, clinical and native to Windows 11. This document is the contract for building and rebuilding screens. Every key,
 style name, property and number below was read from the code in `src/Lifestream.Desktop` and `src/Lifestream.Client`. Where the code does not do
@@ -23,15 +23,20 @@ references when you touch such code.
 
 - **Calm, clinical, native.** The app sits next to Outlook, Teams and the hospital LIS. It uses Mica where Windows 11 provides it, Windows 11 corner
   radii, and flat surfaces. There is no decoration that does not carry information.
-- **One ink primary per view.** The single filled button of a view is `Button.Primary` (dark ink on light, light ink on dark). Everything else is
+- **One ruby primary per view.** The single filled button of a view is `Button.Primary` (`PrimaryFill` with a soft ruby glow). Everything else is
   `Button.Secondary`, `Button.Subtle` or `Button.Danger`. A screen with two filled buttons is wrong.
 - **Red means blood.** `Blood` and `Critical` (the same colour) appear only on blood group tags, the logo, donor avatars, low-stock and error states,
   and the danger button. Do not use red for emphasis, selection or decoration. (One known exception in the code: the selected sidebar item's bar is
   `Brush.Blood`; see 6.2. The selected tab's bar is `SelectedBar`.)
-- **Flat panels with a 1 px stroke.** A resting panel is `Layer` with a 1 px `Stroke` and `Radius.Panel` (8). No card shadows.
-- **Shadows live on their own layer.** A floating surface (menu, toast, dialog, palette, side panel) draws its shadow with a separate `Border`
-  behind the content. Never put an `Effect` on an element that contains text; it renders the text through a bitmap and loses ClearType. A test
-  enforces this.
+- **Panels with a 1 px stroke and a faint card shadow.** A resting panel (`Section`, `ElevatedSurface Level="Card"`) is `Layer` with a 1 px `Stroke`,
+  `Radius.Panel` (8) and the ambient card shadow (`Elevation.Card`, 2 / 12 / 5 % in the warm `CardShadow`). The stroke still draws the edge; the shadow
+  only lifts the card off the canvas. A card that can be opened may rise 2 DIP on hover (`controls:Lift.OnHover`); a card you only read stays still.
+- **Shadows and glows live on their own layer.** Every shadow and glow (card, menu, toast, dialog, palette, side panel, the primary button's ruby glow)
+  is drawn by a separate `Border` behind the content. Never put an `Effect` on an element that contains text; it renders the text through a bitmap
+  and loses ClearType. A test enforces this.
+- **Motion explains, then gets out of the way.** Things come in from where they belong (menus drop 6 DIP, toasts rise 12, side panels slide 40, dialogs
+  grow from 0.96), decelerating in and accelerating out; hover and press answer in 100 ms. Only opacity and render transforms move, never layout,
+  and every animation ends exactly at rest (offset 0, scale 1), so text is back on whole pixels. With Windows animation effects off nothing moves.
 - **Crisp pixels.** `UseLayoutRounding` and `SnapsToDevicePixels` are on for every window. Borders are `controls:CrispBorder`, which snaps its edge to
   whole device pixels at 100 to 175 % scaling. Radii are whole numbers. Every text, at every size, uses Display text formatting, grayscale
   anti-aliasing and the hinted Google Sans Flex files (section 4.1); no style or view sets its own text rendering.
@@ -58,30 +63,30 @@ Every row is a pair `Color.<name>` and `Brush.<name>` unless the "Brush" column 
 
 | Key | Light | Dark | Use |
 |---|---|---|---|
-| `Canvas` | #F1F3F6 | #111418 | Page background (under Mica, and the solid fallback on Windows 10) |
-| `Layer` | #FFFFFF | #191D23 | Panels, tables, fields, side panel, menus, dialogs |
-| `Layer2` | #F7F8FA | #1F242B | Table header, hover fill of a field, disabled fill, meter track |
-| `Stroke` | #E1E5EB | #2A3038 | Panel edges, row separators, quiet dividers |
-| `Stroke2` | #C8CFD9 | #3B434E | Control borders (buttons, fields, checkbox ring), the dashed empty state |
-| `StrokeStrong` | #767D86 | #8B9199 | The bottom edge of a text field, the off toggle border |
-| `Ink` | #121820 | #EDF0F4 | Primary text |
-| `Ink2` | #47515F | #AEB7C3 | Secondary text, labels, icons in lists |
-| `Ink3` | #616D7C | #8A95A3 | Muted text: hints, counts, placeholders, disabled text |
-| `Hover` | #F2F4F7 | #1E232A | Row, menu item and button hover |
-| `Selected` | #EAF0F7 | #202832 | Selected row, pressed fill, selected menu item |
-| `SelectedBar` | #1B2533 | #E8ECF1 | The 3 px bar inside the left edge of a selected row |
-| `Primary` | #1B2533 | #E8ECF1 | The one filled button, selection text background, checked controls |
-| `PrimaryHover` | #2B3749 | #FFFFFF | Primary hover |
-| `PrimaryPressed` | #0D131B | #C7CED8 | Primary pressed |
-| `OnPrimary` | #FFFFFF | #121820 | Text and glyphs on `Primary` |
-| `OnPrimaryPressed` | #CCFFFFFF | #CC121820 | Text on a pressed primary button (80 %) |
-| `Focus` | #1B2533 | #E8ECF1 | The 2 px keyboard focus ring |
-| `Blood` | #B4162E | #F2596E | Blood group tags, logo, donor avatar text, tab bar |
-| `BloodSoft` | #FBE8EB | #3A1A21 | Blood group tag fill, donor avatar fill |
-| `Critical` | #B4162E | #F2596E | Errors, low stock, danger button text, bell dot |
-| `CriticalSoft` | #FBE8EB | #3A1A21 | Critical badge fill, danger hover |
-| `CriticalStroke` | #BF7C8C | #8D4D5C | Danger button edge |
-| `CriticalPressed` | #F2D5D9 | #33131A | Danger button pressed fill |
+| `Canvas` | #F6F4F5 | #141013 | Page background (under Mica, and the solid fallback on Windows 10) |
+| `Layer` | #FFFFFF | #1D181C | Panels, tables, fields, side panel, menus, dialogs |
+| `Layer2` | #FAF8F9 | #241E23 | Table header, hover fill of a field, disabled fill, meter track |
+| `Stroke` | #ECE7E9 | #33292F | Panel edges, row separators, quiet dividers |
+| `Stroke2` | #D6CDD1 | #463B42 | Control borders (buttons, fields, checkbox ring), the dashed empty state |
+| `StrokeStrong` | #7D7377 | #94888E | The bottom edge of a text field, the off toggle border |
+| `Ink` | #1A1216 | #F3EEF0 | Primary text |
+| `Ink2` | #4F454A | #C2B6BC | Secondary text, labels, icons in lists |
+| `Ink3` | #6B6166 | #9A8D94 | Muted text: hints, counts, placeholders, disabled text |
+| `Hover` | #F6F2F4 | #272026 | Row, menu item and button hover |
+| `Selected` | #FCEEF1 | #3A1E29 | Selected row, pressed fill, selected menu item |
+| `SelectedBar` | #C41A3B | #FF6B85 | The 3 px bar inside the left edge of a selected row |
+| `Primary` | #C41A3B | #D42A50 | The one filled button, selection text background, checked controls |
+| `PrimaryHover` | #D02145 | #D82C53 | Primary hover |
+| `PrimaryPressed` | #A3132F | #B8173E | Primary pressed |
+| `OnPrimary` | #FFFFFF | #FFFFFF | Text and glyphs on `Primary` |
+| `OnPrimaryPressed` | #E6FFFFFF | #E6FFFFFF | Text on a pressed primary button (80 %) |
+| `Focus` | #1A1216 | #F3EEF0 | The 2 px keyboard focus ring |
+| `Blood` | #B3133A | #F2596E | Blood group tags, logo, donor avatar text, tab bar |
+| `BloodSoft` | #FCEEF1 | #3A1A24 | Blood group tag fill, donor avatar fill |
+| `Critical` | #C42B1C | #FF7262 | Errors, low stock, danger button text, bell dot |
+| `CriticalSoft` | #FDECEA | #3A1A17 | Critical badge fill, danger hover |
+| `CriticalStroke` | #C9776C | #8D4D46 | Danger button edge |
+| `CriticalPressed` | #FBE3E0 | #33130F | Danger button pressed fill |
 | `Success` | #0F6E45 | #52C58E | Done, eligible, completed |
 | `SuccessSoft` | #E2F3EA | #14302A | Success badge fill |
 | `SuccessStroke` | #A2C1B9 | #264A3E | Success edge |
@@ -92,25 +97,61 @@ Every row is a pair `Color.<name>` and `Brush.<name>` unless the "Brush" column 
 | `OnBlood` | #FFFFFF | #FFFFFF | The wave drawn on the logo drop |
 | `CloseHover` | #C42B1C | #C42B1C | The close caption button, the taskbar badge disc |
 | `OnCloseHover` | #FFFFFF | #FFFFFF | Glyph on the close button, number on the taskbar badge |
-| `CaptionHover` | #17121820 | #17EDF0F4 | Ink at 9 %: caption button hover, quiet tints over Mica |
-| `CaptionPressed` | #0D121820 | #0DEDF0F4 | Ink at 5 %: caption button pressed |
-| `Well` | #0F121820 | #0FEDF0F4 | Ink at 6 %: segmented control well, progress track, scrollbar track |
-| `LayerOnMica` | #BFFFFFFF | #BF191D23 | Layer at 75 %: the title-bar search field |
-| `NavActive` | #CCFFFFFF | #CC191D23 | Layer at 80 %: the active sidebar item |
-| `Skeleton1` | #ECEFF3 | #20252C | Skeleton bar |
-| `Skeleton2` | #F7F8FA | #2A3039 | Skeleton shimmer highlight |
-| `Scrim` | #66121820 | #99000000 | Behind dialogs |
-| `Chart1` | #B4162E | #F2596E | Chart series 1 (donated). Also `Brush.Chart1`. |
+| `CaptionHover` | #171A1216 | #17F3EEF0 | Ink at 9 %: caption button hover, quiet tints over Mica |
+| `CaptionPressed` | #0D1A1216 | #0DF3EEF0 | Ink at 5 %: caption button pressed |
+| `Well` | #0F1A1216 | #0FF3EEF0 | Ink at 6 %: segmented control well, progress track, scrollbar track |
+| `LayerOnMica` | #BFFFFFFF | #BF1D181C | Layer at 75 %: the title-bar search field |
+| `NavActive` | #E6FFFFFF | #CC2A2228 | Layer at 80 %: the active sidebar item |
+| `Skeleton1` | #F0ECEE | #251F24 | Skeleton bar |
+| `Skeleton2` | #FAF8F9 | #2F282E | Skeleton shimmer highlight |
+| `Scrim` | #661A1216 | #99000000 | Behind dialogs |
+| `Chart1` | #C41A3B | #FF6B85 | Chart series 1 (donated). Also `Brush.Chart1`. |
 | `Chart2` | #1D5BB8 | #82B2F5 | Chart series 2 (issued). Also `Brush.Chart2`. |
+
+**Brand "Ruby" (2.2).** The filled primary button, the logo, the sign-in hero and the brand accents. `Brand` and `Primary` are the same colour.
+Gradients: `Brush.PrimaryFill` and `Brush.PrimaryFillHover` (top to bottom), `Brush.LogoFill` (radial, from 0.4,0.35), `Brush.Hero` (top left to
+bottom right). White text is at least 4.5:1 on every `Primary*` and `Hero*` stop. High contrast maps every brand fill and the logo to `Highlight`,
+`OnBrand` to `HighlightText`, and the hero's words to `WindowText` (the hero itself becomes `Window`).
+
+| Key | Light | Dark | Use |
+|---|---|---|---|
+| `Brand` | #C41A3B | #D42A50 | The brand ruby: equal to `Primary`. Brand marks, bars and accents |
+| `BrandHover` | #D02145 | #D82C53 | Brand hover |
+| `BrandPressed` | #A3132F | #B8173E | Brand pressed |
+| `BrandText` | #B3133A | #FF7A93 | Ruby text (the wordmark's "stream", emphasis), 4.5:1 on every text surface |
+| `BrandSoft` | #FCEEF1 | #3A1E29 | A ruby tint: equal to `Selected`; brand-tinted fills under ink |
+| `BrandSoftStrong` | #F8DDE3 | #4A2333 | A stronger ruby tint (pressed on a tint) |
+| `OnBrand` | #FFFFFF | #FFFFFF | Text and glyphs on a ruby fill |
+| `PrimaryStart` | #CF2146 | #D82C53 | Top stop of `Brush.PrimaryFill` |
+| `PrimaryEnd` | #B8173E | #BE1C43 | Bottom stop of `Brush.PrimaryFill` |
+| `PrimaryHoverStart` | #D9284F | #D82C53 | Top stop of `Brush.PrimaryFillHover` |
+| `PrimaryHoverEnd` | #C41A3B | #C42248 | Bottom stop of `Brush.PrimaryFillHover` |
+| `PrimaryGlow` | #59C41A3B | #66D42A50 | Colour of the primary button's glow (Color only) |
+| `PrimaryEdge` | #33FFFFFF | #29FFFFFF | The 1 DIP highlight along the primary button's top edge |
+| `LogoStart` | #EE3D5A | #FF5470 | Centre stop of `Brush.LogoFill` (radial) |
+| `LogoEnd` | #A3132F | #B8173E | Rim stop of `Brush.LogoFill` |
+| `LogoShine` | #73FFFFFF | #66FFFFFF | The shine arc on the logo |
+| `HeroStart` | #B01434 | #A3132F | First stop of `Brush.Hero` (sign-in brand panel) |
+| `HeroMid` | #7E0F2F | #5C0B24 | Middle stop of `Brush.Hero` |
+| `HeroEnd` | #2B0A1B | #1A0710 | Last stop of `Brush.Hero` |
+| `OnHero` | #FFFFFF | #FFFFFF | Text on the hero |
+| `OnHero2` | #EBFFFFFF | #EBFFFFFF | Secondary text on the hero (92 %) |
+| `HeroWave` | #24FFFFFF | #1FFFFFFF | A drifting stream on the hero |
+| `HeroWave2` | #14FFFFFF | #10FFFFFF | A fainter stream on the hero |
+| `HeroCard` | #1AFFFFFF | #14FFFFFF | The frosted card on the hero |
+| `HeroCardStroke` | #33FFFFFF | #29FFFFFF | The frosted card's edge |
+| `CardShadow` | #2A0A14 | #000000 | Colour of a card's ambient shadow (Color only) |
+| `Accent` | #C41A3B | #FF6B85 | The selected sidebar icon, brand accents (3:1 as a mark) |
+| `AccentSoft` | #14C41A3B | #1FFF6B85 | A faint accent wash |
 
 Colours that exist only as `Color.*` (read them in code with `ThemeService.ColorOf`, there is no brush):
 
 | Key | Light | Dark | Use |
 |---|---|---|---|
-| `Color.Shadow` | #0F1720 | #000000 | Colour of every shadow |
-| `Color.ChartGrid` | #E1E5EB | #2A3038 | Chart grid lines |
-| `Color.ChartText` | #616D7C | #8A95A3 | Chart axis text |
-| `Color.MicaStart`, `MicaMid`, `MicaEnd` | #EEF1F6, #F3F1F3, #EFF2F5 | #13171C, #17141A, #12161B | Stops of the Mica fallback gradient |
+| `Color.Shadow` | #2A0A14 | #000000 | Colour of every shadow |
+| `Color.ChartGrid` | #ECE7E9 | #33292F | Chart grid lines |
+| `Color.ChartText` | #6B6166 | #9A8D94 | Chart axis text |
+| `Color.MicaStart`, `MicaMid`, `MicaEnd` | #F8EEF1, #F5F2F5, #EFF1F6 | #1C1217, #17121A, #121318 | Stops of the Mica fallback gradient |
 
 Brushes that are not plain colours: `Brush.Mica` (a gradient of the three Mica stops; transparent in a window where real Mica is active),
 `Brush.WarningHatch` (a 6 x 6 diagonal stripe tile in `Warning`, for the expiring share of a stock meter), `Brush.LayerFade` (top to bottom from
@@ -229,17 +270,28 @@ All whole numbers so edges stay crisp at every scale.
 
 ### 2.6 Elevation
 
-Resting panels are flat: 1 px `Stroke`, no shadow. Floating surfaces use `controls:ElevatedSurface` or their own template, which draws the shadow on a
-separate `Border` behind the content.
+Resting panels keep their 1 px `Stroke` and add the faint ambient card shadow. Floating surfaces use `controls:ElevatedSurface` or their own template.
+Every shadow is drawn on a separate `Border` behind the content (a layer that holds no text); the ruby glow of `Button.Primary` too.
 
 | Level (`ElevationLevel`) | Blur / offset / opacity | Tokens | Used by |
 |---|---|---|---|
+| `Card` | 12 / 2 / 5 % in `Color.CardShadow`; on hover 24 / 8 / 10 % | `Elevation.Card.*`, `Elevation.CardHover.*` | `Section`, `ElevatedSurface Level="Card"`; the hover shadow only with `controls:Lift.OnHover` |
 | `Flyout` | 16 / 8 / 14 % | `Elevation.Flyout.*` | Menus, combo box popups, tooltips, toasts |
 | `Dialog` | 64 / 32 / 22 % | `Elevation.Dialog.*` | Dialogs, the command palette (over a `Scrim`) |
 | `Panel` | 24 / 0 / 10 %, cast to the left | `Elevation.Panel.*` | The side panel |
+| (card, 2.2) | 12 / 2 / 5 %, in `Color.CardShadow` | `Elevation.Card.*` | The dashboard's four panels at rest (`DashboardCard`, 7.11) |
+| (card hover, 2.2) | 24 / 8 / 10 %, in `Color.CardShadow` | `Elevation.CardHover.*` | A dashboard panel under the pointer, faded in over the rest shadow |
 
-`Card` (`Controls/Card.cs`) is the 2.0 stacked-rectangle shadow card. It is still compiled and used by the 2.0 list detail panes. Do not use it in
-new code.
+The primary button's glow: 12 / 4 in `Color.PrimaryGlow` (`Elevation.Glow.*`) at 70 % opacity on a ruby `Border` inside the button face, behind the
+label. It brightens to 100 % on hover, drops to 35 % and shrinks to 92 % when pressed, and is gone when the button is disabled.
+
+**Hover lift.** `controls:Lift.OnHover="True"` raises a card 2 DIP (`Motion.CardLift`) and cross-fades `PART_Shadow` to `PART_ShadowHover` over
+`Motion.Standard` with `Ease.Decelerate`, and settles back the same way. It moves the template part `PART_LiftHost` (so the hit area stays put), or
+the element itself when there is no such part; `Lift.Shadow` and `Lift.HoverShadow` name the shadow layers of an element without those parts. When
+it has settled the transform is exactly 0 (the animation is removed). With animations off the shadows swap and nothing moves.
+
+`Card` (`Controls/Card.cs`, a class, not the elevation level) is the 2.0 stacked-rectangle shadow card. It is still compiled and used by the 2.0 list
+detail panes. Do not use it in new code.
 
 ### 2.7 Motion
 
@@ -249,22 +301,30 @@ Windows "Animation effects" setting.
 
 | `Duration` resource | ms | Use |
 |---|---|---|
-| `Motion.Fast` | 100 | Hover and press colour changes, toggle knob, focus bar fade. Focus ring itself is instant. |
-| `Motion.Page` | 120 | Scrollbar widen and track fade. (Meant for the page cross-fade too; the shell does not cross-fade pages yet.) |
-| `Motion.Standard` | 180 | Dialog and palette: fade plus scale from 0.98 (`Motion.DialogScaleFrom`) |
-| `Motion.PanelOpen` | 200 | Side panel in: slide 24 px (`Motion.SlideDistance`) plus fade, decelerate |
-| `Motion.PanelClose` | 150 | Side panel out, accelerate |
+| `Motion.Fast` | 100 | Hover fades (buttons, fields, menu items, table rows and headers), the press nudge, a focus bar leaving. Focus ring itself is instant. |
+| `Motion.Page` | 120 | Scrollbar widen and track fade. |
+| `Motion.Menu` | 160 | Menus, context menus, combo box lists, tooltips, calendar and record-picker popups: fade plus a 6 DIP drop (`Motion.MenuDrop`), `Ease.Decelerate` |
+| `Motion.Standard` | 180 | Focus bar growing from the centre (`Ease.Emphasized`), check and radio marks popping in from 0.6 (`Ease.Pop`), toggle knob (`Ease.Emphasized`), tab bar and segment easing in, card lift (`Motion.CardLift`, `Ease.Decelerate`), the modal scrim fade, a toast leaving; the command palette: scrim fade plus scale from 0.96 (`Motion.DialogScaleFrom`, `Ease.Emphasized`); the sidebar's selection bar popping in (`Ease.Pop`); the bell's one pulse |
+| `Motion.PanelOpen` | 200 | Side panel in: slide 40 DIP (`Motion.SlideDistance`) plus fade, `Ease.Emphasized` |
+| `Motion.PanelClose` | 150 | Side panel out, `Ease.Accelerate` |
+| `Motion.Emphasized` | 260 | Dialogs (`ModalOverlay`, form dialog windows): fade plus scale from 0.96 (`Motion.DialogScaleFrom`), `Ease.Emphasized`; toasts rise 12 DIP (`Motion.ToastRise`) and fade in |
+| `Motion.PageEnter` | 240 | A new page and the sign-in form: fade plus a 10 DIP rise (`Motion.PageRise`), `Ease.Emphasized`; staggered parts are `MotionSettings.Stagger` (40) apart |
+| `Motion.Ambient` | 16000 | One loop of the sign-in hero's slowest wave (the others run at 1.35, 0.8 and 1.7 times) |
 | `Motion.Shimmer` | 1400 | Skeleton shimmer, indeterminate progress bar |
 | `Motion.SpinnerTurn` | 900 | Busy spinner, one turn |
 | `Motion.ScrollIdle` (ms only) | 1200 | Time before an idle scrollbar fades |
 
-Easing: `Ease.Decelerate` (CubicEase EaseOut) when something opens, `Ease.Accelerate` (EaseIn) when it closes. `Motion.ToastRise` (12) is defined;
-toasts do not animate in yet.
+Easing: `Ease.Decelerate` (CubicEase EaseOut) when something opens or settles, `Ease.Accelerate` (EaseIn) when it closes, `Ease.Emphasized`
+(QuinticEase EaseOut) for the larger entrances and the focus bar, `Ease.Pop` (a small BackEase) for check marks. In code the easings come from the
+theme (`ThemeLoader.Resources["Ease.Emphasized"]`), never `new CubicEase`. Every entrance ends exactly at rest: storyboards stop on their base values
+(`FillBehavior="Stop"`) or the code removes the animation when it completes, so no transform is left at 0.0001 and text stays on whole pixels.
+Only `Opacity` and `RenderTransform` are animated. `PressDepth` (1 DIP) is the press nudge of a button.
 
 When Windows "Animation effects" is off: every `Duration` resource is zero; the spinner runs once and stands still (`SpinnerRepeat` is 1); the
-skeleton is static; `SidePanel` and `ModalOverlay` appear and disappear without animation; overlay scrollbars neither fade nor widen and are shown at
+skeleton is static; `SidePanel`, `ModalOverlay`, form dialogs, toasts and popups appear and disappear without animation; a hover lift does not move; overlay scrollbars neither fade nor widen and are shown at
 rest width while content scrolls. `Motion.ScrollIdle` is not an animation and does not drop to zero. The setting is read when the theme loads, so
-changing it while the app runs needs a restart. No staggered entrances, no load choreography.
+changing it while the app runs needs a restart. The 2.2 entrances (the sign-in form and mark, the dashboard's cards) and the sign-in hero's drifting
+stream do not play at all, and hovering a dashboard card raises it at once (7.11).
 
 ### 2.8 Breakpoints
 
@@ -376,8 +436,10 @@ a piece of text comes from another font file or is drawn with other settings.
 
 ### 4.2 Icon control
 
-`controls:Icon` draws one outline icon of the direction A set: 24 x 24 geometry from `Controls/IconData.cs` (generated from
-`tools/icons/icons-a.svg`; do not edit by hand), stroked 1.5 with round caps in `Foreground`, which inherits the text colour of its container.
+`controls:Icon` draws one Microsoft **Fluent UI System Icon** (the icon family of Windows 11; MIT licence, copyright Microsoft Corporation) as a
+filled shape in `Foreground`, which inherits the text colour of its container. The path data is in `Controls/IconData.cs`, generated by
+`tools/icons/generate-icon-data.py` from the SVGs saved in `tools/icons/fluent/` (npm `@fluentui/svg-icons` 1.1.348, with `LICENSE` beside them)
+and the kind-to-icon map `tools/icons/fluent-map.json`; do not edit it by hand. Source, licence and hashes: `tools/icons/README.md`.
 It is decorative: hidden from UI Automation, not focusable, not hit-testable. The button or text next to it carries the name.
 
 | Property | Default | Notes |
@@ -385,44 +447,60 @@ It is decorative: hidden from UI Automation, not focusable, not hit-testable. Th
 | `Kind` | `None` | An `IconKind` |
 | `Size` | 18 | 16 inside buttons, 18 in lists and the sidebar, 20 for page-level marks, 32 in empty states |
 | `Foreground` | inherited | Set to a status brush where the icon shows status |
-| `IsFilled` | false | Fills the icon's "duo" area at 14 % (selected sidebar item, empty state icon) |
-| `StrokeWidth` | 1.5 | In the 24-unit grid |
+| `IsFilled` | false | Draws the Fluent `_filled` variant instead of `_regular` (selected sidebar item, empty state icon) |
+| `StrokeWidth` | 1.5 | Ignored since 2.2 (the icons are filled shapes); kept so XAML that sets it still loads. Use `IsFilled` for a heavier mark |
+
+**Size and grid.** Fluent draws most icons on 16, 20 and 24 px grids. The control takes the smallest grid that is at least `Size` (up to 16 use
+the 16 drawing, 17 to 20 the 20 drawing, above 20 the 24 drawing) and scales it to `Size`, so a 16 DIP icon is the set's own pixel-fitted 16 px
+drawing and an 18 DIP one is the 20 drawing at 0.9. A kind without a 16 or 20 drawing uses its next larger one (`Donor`, `Patient`, `Columns`,
+`Heart`, `Logout` and `Enter` have no 16). Each geometry (kind, grid, variant) is parsed once, frozen and cached; `Icon.GeometryOf(kind)` returns
+the 24 px regular one and `Icon.GeometryOf(kind, size, filled)` the one a size uses (in that grid's units; fill it, never stroke it).
 
 ```xml
 <controls:Icon Kind="Drop" Size="16" />
 <controls:Icon Kind="Alert" Size="16" Foreground="{DynamicResource Brush.Critical}" />
 ```
 
-`IconKind` values (the full list):
+`IconKind` values (the full list) and the Fluent icon each one draws:
 
-| Group | Kinds |
+| Group | Kind: Fluent icon |
 |---|---|
-| Navigation | `Home`, `Donor`, `Cal`, `Calplus`, `Patient`, `Request`, `Stock`, `Receipt`, `Staff` |
-| Actions | `Search`, `Plus`, `Filter`, `Sort`, `Columns`, `Edit`, `Trash`, `Print`, `More`, `Enter`, `Arrowright`, `Logout`, `Sync`, `Userplus`, `Sidebar` |
-| Status | `Alert`, `Check`, `Checkc`, `X`, `Info`, `Clock`, `Bell`, `Heart`, `Drop`, `Thermo`, `Trend`, `History`, `Inbox` |
-| People and contact | `User`, `Phone`, `Pin` |
-| Chevrons | `Chevd`, `Chevr`, `Chevl` |
-| Security and settings | `Key`, `Lock`, `Eye`, `Eyeoff`, `Gear`, `Sun`, `Moon`, `Monitor`, `Keyboard` |
-| Special | `None` |
+| Navigation | `Home`: home, `Donor`: person_heart, `Cal`: calendar_ltr, `Calplus`: calendar_add, `Patient`: patient, `Request`: clipboard_text_ltr, `Stock`: box, `Receipt`: receipt, `Staff`: people_team |
+| Actions | `Search`: search, `Plus`: add, `Filter`: filter, `Sort`: arrow_sort, `Columns`: column_triple, `Edit`: edit, `Trash`: delete, `Print`: print, `More`: more_horizontal, `Enter`: arrow_enter_left, `Arrowright`: arrow_right, `Logout`: sign_out, `Sync`: arrow_sync, `Userplus`: person_add, `Sidebar`: panel_left |
+| Status | `Alert`: warning, `Check`: checkmark, `Checkc`: checkmark_circle, `X`: dismiss, `Info`: info, `Clock`: clock, `Bell`: alert, `Heart`: heart_pulse, `Drop`: drop, `Thermo`: temperature, `Trend`: arrow_trending, `History`: history, `Inbox`: mail_inbox |
+| People and contact | `User`: person, `Phone`: call, `Pin`: location |
+| Chevrons | `Chevd`: chevron_down, `Chevr`: chevron_right, `Chevl`: chevron_left |
+| Security and settings | `Key`: key, `Lock`: lock_closed, `Eye`: eye, `Eyeoff`: eye_off, `Gear`: settings, `Sun`: weather_sunny, `Moon`: weather_moon, `Monitor`: desktop, `Keyboard`: keyboard |
+| Special | `None` (draws nothing) |
 
 Use `Checkc` (circled check) for completed and success, `Alert` for warning, critical and error, `Clock` for pending and expiring, `X` for cancelled,
 `Info` for information, `Sync` for waking and updating, `Inbox` for empty states. Always place the icon before its text. An icon-only button must have
-`AutomationProperties.Name` and a tooltip. Do not add icons by drawing paths in a view; extend the SVG set and regenerate.
+`AutomationProperties.Name` and a tooltip. Do not add icons by drawing paths in a view.
 
-Legacy: `IconText` (a `TextBlock` with `Style="{DynamicResource Text.Icon}"`) renders Segoe glyphs. `ListFooter`, `DateField`, the caption buttons and
-the 2.0 screens still use it. Replace it with `controls:Icon` when you rebuild a file.
+**Adding an icon:** choose the Fluent icon by meaning, save its `_regular` and `_filled` SVGs (24 px required, 16 and 20 px where they exist) from
+the pinned version into `tools/icons/fluent/`, add `"<Kind>": "<name>"` at the end of `fluent-map.json`, run `python -I tools/icons/generate-icon-data.py`
+from the repo root (fontTools 4.x, no network), and commit all three. `IconTests` checks that every kind has both variants on the 24 grid, parsing to
+non-empty bounds inside the box, and that the map, the SVGs and the licence are in the repo.
+
+Legacy: `IconText` (a `TextBlock` with `Style="{DynamicResource Text.Icon}"`) renders Segoe glyphs. The caption buttons use it on purpose (Windows
+draws its own caption glyphs with Segoe Fluent Icons). `RecordPicker`, `WakingNotice`, `AccessDeniedView` and the `EmptyGlyph` fallback of
+`EmptyState` still use it; replace it with `controls:Icon` when you rebuild a file.
 
 ### 4.3 LogoMark
 
-`controls:LogoMark` is the Lifestream mark: a blood drop with a white stream wave, drawn from vector geometry at any size in `Brush.Blood` (the wave is
-`Brush.OnBlood`). Its template is in `Chrome/Chrome.xaml`. It is decoration and is skipped by screen readers; the wordmark next to it is live text.
+`controls:LogoMark` is the Lifestream mark (2.2): a red blood cell drawn from vector geometry at any size (`Theme/Images.xaml`): the cell
+(`Geometry.LogoCell`) in `Brush.LogoFill`, its central dimple (`Geometry.LogoDimple`) in `Brush.LogoDimple`, a shine arc at its upper left
+(`Geometry.LogoShine`, `Brush.LogoShine`) and a white stream arc along its lower right rim (`Geometry.LogoStream`, `Brush.OnBlood` at 90 %). Its
+template is in `Chrome/Chrome.xaml`. It is decoration and is skipped by screen readers; the wordmark next to it is live text. The app icon and the
+Store tiles are the same mark, rendered by `tools/generate-icons.ps1` (16 and 20 px show the cell and dimple only, 24 px adds the stream).
 
 ```xml
 <controls:LogoMark Width="20" Height="20" />   <!-- title bar -->
 <controls:LogoMark Width="34" Height="34" />   <!-- sign-in -->
 ```
 
-Pair it with `TextBlock Text="Lifestream"` (14 SemiBold in the title bar, 20 SemiBold on sign-in).
+The wordmark is one `TextBlock` "Lifestream" in Google Sans Flex SemiBold with two runs: "Life" in `Brush.Ink` and "stream" in `Brush.BrandText`
+(14 in the title bar, 20 on sign-in). Its text and automation name stay "Lifestream".
 
 ## 5. Components
 
@@ -436,16 +514,22 @@ Styles in `Controls/Buttons.xaml`. A bare `Button` gets `Button.Secondary`. All 
 
 | Style | Look | Use |
 |---|---|---|
-| `Button.Primary` | Filled `Primary`, `OnPrimary` text | The one main action of a view |
+| `Button.Primary` | `PrimaryFill`, `OnPrimary` text, a 1 DIP `PrimaryEdge` highlight along the top inside edge and a soft ruby glow behind it (2.6); hover cross-fades to `PrimaryFillHover`, pressed is `BrandPressed` | The one main action of a view |
 | `Button.Secondary` (also `Button.Tonal`) | `Layer` fill, 1 px `Stroke2` edge | Every other action |
 | `Button.Subtle` (also `Button.Ghost`) | No fill and no edge until hover | Quiet actions: Columns, View all, Cancel, Copy |
-| `Button.Danger` | `Layer` fill, `Critical` text, `CriticalStroke` edge | Destructive confirm only: "Delete donor" |
+| `Button.Danger` | `Layer` fill, `Critical` (#C42B1C) text, `CriticalStroke` edge; no glow | Destructive confirm only: "Delete donor" |
 | `Button.Icon` | Square 34 x 34 subtle button holding one `Icon` | Icon-only actions. Needs `AutomationProperties.Name` and a tooltip. |
 | `Button.Chip` | Secondary with a dashed edge | Filter chip at rest ("+ Blood group"). The filled "set" state is not built. |
 | `.Small` of `Primary`, `Secondary`, `Subtle`, `Danger`, `Icon` | 28 high | Rows, panels, banners, toasts |
 
 States: rest, hover (`Hover` or one step of the variant), pressed, keyboard focus (a 2 px `Focus` ring 2 px outside the control, drawn only when
-the last input was the keyboard, `FocusAssist`), disabled (`Layer2` fill, `Ink3` text), busy.
+the last input was the keyboard, `FocusAssist`), disabled (`Layer2` fill, `Ink3` text, no glow and no highlight), busy.
+
+Motion (2.2): the hover and pressed fills are layers whose opacity fades over `Motion.Fast`, on every variant. Pressed also nudges the face down 1 DIP
+(`Motion.PressDepth`, a render transform, so the layout and the hit area do not move) and it returns to exactly 0 on release. The primary glow
+(`controls:ButtonAssist.Glow`, set by `Button.Primary`; any style built on `Button.Template` can set it) brightens on hover and dims and shrinks when
+pressed. It is a `Border` with a `DropShadowEffect` beside the label inside the face, never around it, so the label keeps ClearType (a test checks
+it). A busy primary button keeps its glow.
 
 **The focus ring, on every control.** One ring: 2 px of `Focus`, 2 px outside the control, with the control's corner radius plus 4
 (`Radius.FocusRing` for a 6 radius control, `Radius.FocusRingSmall` for a check box). It shows for keyboard focus only, never after a mouse
@@ -492,8 +576,8 @@ Don't: two primary buttons; a danger button as a primary action; "OK" or "Submit
 
 | State | Look |
 |---|---|
-| Hover | `Layer2` fill |
-| Focus | A 2 px `Primary` bar along the bottom, faded in over `Motion.Fast` |
+| Hover | The `Layer2` fill fades in over `Motion.Fast` |
+| Focus | A 2 px `Brand` bar along the bottom that grows from the centre (ScaleX 0 to 1, `Motion.Standard`, `Ease.Emphasized`) and shrinks back over `Motion.Fast` when the field loses focus |
 | Error | `Critical` border and a 2 px `Critical` bar. Shown when `Validation.HasError` is true on the input, and when `InputAssist.HasError` is true (see below). |
 | Disabled | `Layer2` fill, `Stroke` border, `Ink3` text |
 | Read-only | The quiet `Layer2` fill and `Stroke` border of a disabled field, but `Ink` text: it can be read and copied |
@@ -546,9 +630,10 @@ error that only says "Invalid", a placeholder as the only label.
 
 ### 5.3 Select (ComboBox)
 
-`ComboBox` is styled by default: 34 DIP, same border and focus behaviour as a text field, error state through `Validation.HasError`. The popup is
-the menu surface (`Layer`, 1 px `Stroke`, radius 8, padding 4, flyout shadow on a separate border behind it); items are 34 DIP, the selected item is
-`Selected` and SemiBold with a `Check` at the right. Put it in a `FormField`.
+`ComboBox` is styled by default: 34 DIP, same border and focus behaviour as a text field (the `Brand` bar grows in while it has focus or its list is
+open), error state through `Validation.HasError`. The popup is the menu surface (`Layer`, 1 px `Stroke`, radius 8, padding 4, flyout shadow on a
+separate border behind it) and drops in (`controls:PopupMotion.DropIn`, 5.23); items are 34 DIP, their hover fades in, and the selected item is the
+ruby tint `Selected`, SemiBold, with a `BrandText` `Check` at the right. Put it in a `FormField`.
 
 ```xml
 <controls:FormField Label="Blood group">
@@ -562,15 +647,17 @@ Use `controls:DateField` wherever a date is entered. It is a text box in the one
 "Format: 05 Mar 2022") plus a calendar button. A typed text that does not parse is never guessed: the previous date stays and `ParseError` explains the
 format, which a `FormField` can show as its `Error`. `MinDate` and `MaxDate` limit both the typed text and the calendar (blacked-out days cannot be
 clicked); the chosen date stays selectable when outside the limits (rescheduling). The built-in `DatePicker` (`DatePicker.Lifestream`) and `Calendar`
-(`Calendar.Lifestream`, `Calendar.Popup`) are themed but cannot take that format. `DateField` still uses 2.0 brush names and an `IconText` glyph.
+(`Calendar.Lifestream`, `Calendar.Popup`) are themed but cannot take that format. In every calendar the selected day is a `Brand` fill with
+`OnBrand` text and today has a 1 px `Brand` ring with `BrandText` SemiBold digits; the calendar popup drops in. The `DatePicker` focus bar is the
+shared style `DatePicker.FocusBar` (the text field's growing `Brand` bar). `DateField` still uses 2.0 brush names; its calendar button shows `controls:Icon` `Cal`.
 
 ### 5.5 Check box, radio button, toggle switch
 
 | Control | Style | Look |
 |---|---|---|
-| Check box | `CheckBox.Lifestream` (default) | 18 x 18, radius 4. Checked: `Primary` fill and a 13 `Check`; indeterminate: an 8 x 2 bar. 13 `Ink2` label, 8 gap. |
-| Radio button | `RadioButton.Lifestream` (default) | 18 circle with a `Stroke2` ring; selected: `Primary` ring and an 8 `Primary` dot. Label 13 `Ink2`. Always set `GroupName`. |
-| Toggle switch | `ToggleSwitch` (on a `CheckBox`) | 40 x 20 track, radius 10. Off: `Layer` with a `StrokeStrong` edge and a 12 `Ink2` knob at the left. On: `Primary` track, `OnPrimary` knob at the right; the knob slides over `Motion.Fast`. |
+| Check box | `CheckBox.Lifestream` (default) | 18 x 18, radius 4. Checked: `Brand` fill (`BrandHover` on hover) and a 13 `OnBrand` `Check` that pops in from 0.6 (`Selection.PopFrom`, `Ease.Pop`, `Motion.Standard`); indeterminate: an 8 x 2 bar that pops in the same way. 13 `Ink2` label, 8 gap. |
+| Radio button | `RadioButton.Lifestream` (default) | 18 circle with a `Stroke2` ring; selected: `Brand` ring and an 8 `Brand` dot that pops in. Label 13 `Ink2`. Always set `GroupName`. |
+| Toggle switch | `ToggleSwitch` (on a `CheckBox`) | 40 x 20 track, radius 10. Off: `Layer` with a `StrokeStrong` edge and a 12 `Ink2` knob at the left. On: the `Brand` track fades in under an `OnBrand` knob that slides to the right over `Motion.Standard` with `Ease.Emphasized`. |
 
 All have hover, pressed, focus ring and disabled states. Use a toggle for a setting that applies at once, a check box for a choice that is saved with a form.
 
@@ -582,7 +669,8 @@ All have hover, pressed, focus ring and disabled states. Use a toggle for a sett
 ### 5.6 Segmented control
 
 A well (`Brush.Well`, radius 8, padding 2,3) of segments (padding 12,5, 13 text, radius 6); the selected segment is a `Layer` face, `Ink`, SemiBold, with
-a soft shadow on a separate border behind it. Two forms: `Style="{DynamicResource Segmented}"` on a `ListBox` (its `ItemContainerStyle` is
+a soft shadow on a separate border behind it. The face and its shadow ease in when a segment is chosen (a fade and a widen from 0.92,
+`Selection.SegmentFrom`), so the choice reads as a move rather than a jump; the text itself does not move. Two forms: `Style="{DynamicResource Segmented}"` on a `ListBox` (its `ItemContainerStyle` is
 `Segmented.Item`), or radio buttons in a `Border Style="Segmented.Well"` with `Style="Segmented.Option"` and one `GroupName`. Use for 2 to 4 modes of
 the same data (Chart or Table, Light or Dark).
 
@@ -612,7 +700,8 @@ Underline tabs: items with 10 DIP side and 8 DIP vertical padding, 13 text; the 
 
 The `-1` bottom margin lets the 2 px bar cover the strip's line. Assign the strip to `PageHeader.Tabs`.
 
-The selected bar is `Brush.SelectedBar` in both `Tabs.Item` and `Tab.Option` (red means blood; a tab is navigation).
+The selected bar is `Brush.SelectedBar` (the ruby; a lighter ruby in dark so it keeps 3:1) in both `Tabs.Item` and `Tab.Option`; it fades and grows in
+from the centre (`Motion.Standard`, `Ease.Emphasized`) when a tab is chosen.
 
 ### 5.8 Badge
 
@@ -673,14 +762,14 @@ Don't colour a tag by group or status; red here is the group's identity.
 
 ### 5.11 Avatar
 
-`controls:Avatar`: a circle with `Initials` (one or two letters) on `Selected`, or on `BloodSoft` with `Blood` text when `IsBlood="True"` (donors and
-the signed-in staff in the account button). `Source` shows a photo clipped to the circle. `Size` is the diameter (default 32); the font is
+`controls:Avatar`: a circle with `Initials` (one or two letters) on `Selected`, or, when `IsBlood="True"` (donors and the signed-in staff in the
+account button), `BrandText` initials on `BrandSoft` inside a faint 1 px `BrandSoftStrong` ring (the disc draws its `BorderBrush` as that ring). `Source` shows a photo clipped to the circle. `Size` is the diameter (default 32); the font is
 round(Size x 0.375).
 
 A person with no photo is shown by their initials, never by a blank or generic disc: `HasPhoto` is false, and the initials show, when `Source` is
 null and also when it is `Image.DefaultAvatar` (the placeholder drawing the 2.0 `AvatarConverter` returns for "no photo"). Give `Source` a converter
-that returns null for no photo (`PhotoSourceConverter`). On a selected table row, which is filled with the avatar's own `Selected` colour, the disc
-is `Layer`, so it stays visible.
+that returns null for no photo (`PhotoSourceConverter`). On a selected table row, which is filled with the avatar's own `Selected` colour (the same
+tint as `BrandSoft`), the disc is `Layer`, so it stays visible; the blood avatar keeps its ring there.
 
 ```xml
 <controls:Avatar Initials="AM" Size="40" IsBlood="True" />
@@ -688,7 +777,10 @@ is `Layer`, so it stays visible.
 
 ### 5.12 Section
 
-`controls:Section`: a panel (`Layer`, 1 px `Stroke`, `Radius.Panel`) with a header row and the content below it, clipped to the rounded bottom corners.
+`controls:Section`: a panel (`Layer`, 1 px `Stroke`, `Radius.Panel`, the faint ambient card shadow behind it) with a header row and the content below
+it, clipped to the rounded bottom corners. A section that opens something when clicked may add `controls:Lift.OnHover="True"` (2.6): it rises 2 DIP
+and its shadow deepens while the pointer is over it; its template has the `PART_LiftHost`, `PART_Shadow` and `PART_ShadowHover` parts for it. A
+section you only read stays still.
 
 | Property | Meaning |
 |---|---|
@@ -745,8 +837,8 @@ filtering and paging. A list view model that implements `IScrollMemory` gets its
 | Part | Look |
 |---|---|
 | Grid | Transparent, no border (a panel wraps it). `GridLinesVisibility="None"`, column headers only |
-| Header (`DataGridColumnHeader.Lifestream`) | 38 high on `Layer2`, 13 Medium `Ink2`, a 1 px `Stroke` line under it, a 13 `Chevd` sort glyph (turned for ascending), 12 DIP side padding |
-| Row (`DataGridRow.Lifestream`) | At least 44 high, 1 px `Stroke` line under each, `Hover` on hover, `Selected` with a 3 px `SelectedBar` inside the left edge when selected. Never the system highlight, also when the grid has lost focus. |
+| Header (`DataGridColumnHeader.Lifestream`) | 38 high on `Layer2`, 13 Medium `Ink2`, a 1 px `Stroke` line under it, a 13 `Chevd` sort glyph in `BrandText` on the sorted column (turned for ascending), 12 DIP side padding; `Hover` fades in over `Motion.Fast` |
+| Row (`DataGridRow.Lifestream`) | At least 44 high, 1 px `Stroke` line under each, `Hover` fading in over `Motion.Fast` on hover, the ruby tint `Selected` with a 3 px `SelectedBar` (the ruby; lighter in dark for 3:1) inside the left edge when selected. Never the system highlight, also when the grid has lost focus. |
 | Cell (`DataGridCell.Lifestream`) | 12 DIP side padding, 16 left in the first column; keyboard focus draws an inset 2 px ring |
 
 Cell text styles: `DataGrid.TextCell` (14 `Ink`, one line, ellipsis, tooltip when cut; carries no padding of its own), and for a two-line cell
@@ -804,7 +896,7 @@ layer). It is collapsed while closed, so an `Auto` grid column holding it takes 
 
 | Property | Meaning |
 |---|---|
-| `IsOpen` | Show or hide. Opening slides 24 px and fades over 200 ms (decelerate); closing takes 150 ms (accelerate). With animations off it just appears. |
+| `IsOpen` | Show or hide. Opening slides 40 DIP (`Motion.SlideDistance`) and fades over 200 ms with `Ease.Emphasized`; closing slides back out over 150 ms with `Ease.Accelerate`. Once in, no animation is left on it. With animations off it just appears. |
 | `Overline` | Small muted line at the left of the header row ("Donor D-0175"); also the automation name |
 | `HeaderActions` | Content before the close button (a "..." menu button) |
 | `CloseCommand` | Run by the close button and Esc; when null they set `IsOpen` to false |
@@ -824,7 +916,8 @@ add a gutter of your own. Outside a side panel the style changes nothing.
 `controls:DialogSurface` is the dialog container: `Layer`, radius 12, 1 px `Stroke`, the dialog shadow behind it, at most 560 wide. `Title`
 (20/28 SemiBold, level 2 heading, automation name), the content with 24 padding, and an optional `Footer` right-aligned above a 1 px `Stroke` line.
 
-`controls:ModalOverlay` is the full-size modal layer: a `Scrim`, the content centred, a fade plus scale from 0.98 over 180 ms on opening, Esc and a click
+`controls:ModalOverlay` is the full-size modal layer: a `Scrim` that fades in (`Motion.Standard`), the content centred, fading and growing from 0.96
+(`Motion.DialogScaleFrom`) over 260 ms (`Motion.Emphasized`, `Ease.Emphasized`) on opening and resting at exactly scale 1, Esc and a click
 on the scrim run `CloseCommand` (or set `IsOpen` to false), Tab cycles inside the content, focus moves into the content on open and returns to where it
 was on close. Place it as the last child of the window's root grid so it covers everything.
 
@@ -843,7 +936,8 @@ was on close. Place it as the last child of the window's root grid so it covers 
 ```
 
 Dialogs are for multi-step work (record a donation, fulfil a request) and confirmations. Editing a record happens in the side panel (planned, not built).
-The older `Controls/DialogWindow` (a separate window) is the 2.0 route and is still used by existing dialogs. A confirmation names the record, starts
+The older `Controls/DialogWindow` (a separate window) is the 2.0 route and is still used by existing dialogs. A form dialog window
+(`Features/Dialogs/FormDialogWindow`) makes the same entrance as the overlay: its content fades and grows from 0.96. A confirmation names the record, starts
 focus on the cancelling button, and its danger button says verb and object.
 
 ### 5.17 ElevatedSurface
@@ -853,7 +947,7 @@ border behind the content.
 
 | Property | Meaning |
 |---|---|
-| `Level` | `Flyout`, `Dialog` or `Panel` (see Elevation) |
+| `Level` | `Flyout`, `Dialog`, `Panel` or `Card` (see Elevation). `Card` is a resting card: the ambient card shadow and the parts `controls:Lift.OnHover` uses |
 | `CornerRadius` | Radius of the surface and its shadow; use `{DynamicResource Radius.Panel}` |
 
 ```xml
@@ -869,6 +963,10 @@ clipped.
 shadow behind it, 280 to 470 wide, an icon by kind (`Success` is `Checkc` in `Success`, `Warning` is `Alert` in `Warning`, `Error` is `Alert` in
 `Critical`, otherwise `Info`), the message (14 SemiBold), an optional action button (View, Undo, Reload) and a dismiss button. The host is a polite live
 region; a new toast raises a live-region event.
+
+Motion: a new toast rises 12 DIP (`Motion.ToastRise`) and fades in over `Motion.Emphasized` with `Ease.Emphasized`, resting at exactly offset 0. A
+dismissed or expired toast fades and slides back down over `Motion.Standard` with `Ease.Accelerate` before it leaves the stack (the host keeps it
+until its exit ends, and it takes no pointer input meanwhile). With animations off a toast just appears and goes.
 
 Lifetimes: 8 s by default, 10 s when the toast carries an action such as Undo; a caller may ask for 6 to 10 s (clamped). A toast pauses while hovered
 or focused. A toast outlives the screen that showed it.
@@ -914,7 +1012,7 @@ view model.
 
 ### 5.21 Progress bar
 
-The default `ProgressBar` style: a 4 high `Well` track with a `Primary` fill, radius 2. Indeterminate shows a 30 % segment sliding over 1.4 s (resting
+The default `ProgressBar` style: a 4 high `Well` track with a `Brand` (ruby) fill, radius 2. Indeterminate shows a 30 % `Brand` segment sliding over 1.4 s (resting
 in the middle when animations are off). Use it for a known long operation inside a panel; use a busy button for a single action.
 
 ### 5.22 MeterBar
@@ -940,11 +1038,17 @@ A low group switches `Fill` and the count to `Brush.Critical`; the count must sa
 
 ### 5.23 Tooltip, context menu, Kbd
 
+**Popup entrance.** Every menu, context menu, submenu, combo box list, tooltip, calendar popup and the record picker's results drop in: a fade plus a
+6 DIP drop (`Motion.MenuDrop`) over `Motion.Menu` (160) with `Ease.Decelerate`, ending at exactly offset 0. It is the attached property
+`controls:PopupMotion.DropIn="True"` on the root of the popup's content (the grid that holds the shadow layer and the surface); a new flyout uses it
+too. A root that already has a render transform of its own is left alone.
+
 **Tooltip** (`ToolTip.Lifestream`, applied to every `ToolTip`): the menu surface with 10,6 padding, 13 Medium text, at most 380 wide, flyout shadow behind
 it. Add the shortcut after the text: `ToolTip="Record donation (Ctrl+D)"`. Every icon-only button has a tooltip.
 
 **Context menu** (`ContextMenu.Lifestream`, `MenuItem.Lifestream`, and a themed `Separator`): `Layer`, 1 px `Stroke`, radius 8, padding 4, items 34
-high with radius 4, flyout shadow behind. They are implicit and name the font themselves, so every menu (account menu, the text-edit menu on every field,
+high with radius 4, flyout shadow behind. An item's hover fades in over `Motion.Fast`; a checked item is the ruby tint `Selected`, SemiBold, with a
+`BrandText` check. They are implicit and name the font themselves, so every menu (account menu, the text-edit menu on every field,
 the "..." menu of a panel) is themed. Show a shortcut with `InputGestureText="Ctrl+B"`.
 
 ```xml
@@ -1062,9 +1166,14 @@ edges and `Radius.ContentCorner` at its top-left.
 | Inventory | Receipts | `Receipt` | none |
 | Administration | Staff | `Staff` | none; shown only to administrators and the demo account (`Audience.AdminOrDemo`), hidden for others rather than showing Access denied |
 
-- Items are `RadioButton`s with style `NavItem` (36 high, 18 `Icon`, 14 label, count in 12 `Ink3` with tabular figures), or `RailItem` in the rail.
-  The selected item has a `NavActive` fill, a filled icon (`IsFilled`), a SemiBold label and a 3 px `Blood` bar at its left edge (a second place,
-  with tabs, where red is used for selection). Group headers use `NavGroupHeader` (12 `Ink3`); the rail hides them and draws a 24 px `Stroke2` separator between groups.
+- Items are `RadioButton`s with style `NavItem` (36 high, 18 `Icon`, 14 label, the count on a pill at the right), or `RailItem` in the rail (40 x 38).
+  Under the pointer a `CaptionPressed` layer fades in (`Motion.Fast`) and the icon moves `Motion.NavNudge` (2 DIP) right, back to exactly 0 when the
+  pointer leaves. The selected item has a ruby-tinted fill (`BrandSoft`, edged 1 DIP in `BrandSoftStrong`, fading in over `Motion.Fast`), its icon filled
+  (`IsFilled`) in `Accent`, a SemiBold label, and a 3 px `Brand` bar at its left edge that pops in each time the item becomes selected (ScaleY 0 to 1,
+  `Ease.Pop`, `Motion.Standard`; the `CheckStates` group of the template). Group headers use `NavGroupHeader` (12 `Ink3`); the rail hides them and draws
+  a 24 px `Stroke2` separator between groups.
+- The count pill: 18 high, at least 20 wide, `Radius.9`, `CaptionHover` behind 12 `Ink2` tabular figures; `Critical` SemiBold on `CriticalSoft` when the
+  destination needs attention (`HasAlert`). It is hidden when there is no count.
 - A count is `NavItem.Badge`; the screen reader name is "Requests, 6 open" (`AutomationName` with `BadgeNoun`). Counts refresh through
   `ShellViewModel.RefreshCountsAsync` and are quiet on failure. The shell computes them itself, the same on every screen: Appointments counts today's
   pending appointments, Requests the open requests (the Requests page's "Open" tab), Stock turns red when any group is below its minimum. On the rail the
@@ -1074,12 +1183,26 @@ edges and `Radius.ContentCorner` at its top-left.
 - The account button at the foot (avatar, name, "Doctor, morning shift"; `AccountButton` style, accessible name "Account menu") opens a menu: Profile,
   Change password, Theme (Light, Dark, Match Windows), Collapse the sidebar (Ctrl+B), Sign out.
 - **Ctrl+B** toggles `UiPreferences.IsNavCollapsed` (remembered). A Compact window shows the rail regardless.
+- **The drawer** (`ShellView.MoveDrawer`). Closing: the item labels and counts, group headers, the account's name and the wordmark fade out
+  (`Motion.Fast`; they follow the inherited `ShellView.NavTextOpacity`), then the column narrows from 236 to 52 (`Motion.Emphasized`, `Ease.Emphasized`).
+  Opening: the column widens first, then the words fade in. For the whole move the sidebar's content is laid out at its final width (left-aligned,
+  `Nav.Width` pinned), so nothing reflows while the column changes; only the page's edge and the title search slide. The column's width is the one
+  layout property the app animates (`ShellView.NavWidth` drives `NavColumn.Width`). It lands at exactly 236 or 52, `IsRail` matches, and no clock is
+  left on any property. A second Ctrl+B mid-move turns it around from where it is. Instant when animations are off, on the first layout, and whenever
+  the window crosses the Compact breakpoint.
+- **Page entrance** (`ShellView.EnterPage`). When `CurrentPage` changes, the new page (and the shell's plain title, which shares its transform) is held
+  transparent and `Motion.PageRise` (10 DIP) low until it is laid out, then fades in and rises into place over `Motion.PageEnter` (240, `Ease.Emphasized`).
+  No exit animation, and focus and input never wait for it. It lands at opacity 1 and the identity transform exactly. Nothing when animations are off.
 
 ### 6.3 Title bar content (main window)
 
-Logo and "Lifestream" at the left; the search button (`TitleSearch` style, "Search donors, patients and requests", `Width.TitleSearch` 440, opens
-the palette) next; then the bell (`Bell`, a 6 px `Critical` dot while anything needs attention; it opens the notifications flyout, below; its name says
-how many items, "Notifications, 4 items need attention") and the avatar button (opens the account menu); then the caption buttons. In a Compact window the title bar is 40 DIP, the search becomes a
+Logo and the wordmark at the left (one TextBlock `Wordmark`, "Life" in `Ink` and "stream" in `BrandText`, both SemiBold, so its text and name are
+"Lifestream"); the search button (`TitleSearch` style, "Search donors, patients and requests", `Width.TitleSearch` 440, opens
+the palette; `LayerOnMica` with a `Stroke` edge at rest, the full `Layer` and a `Stroke2` edge fading in under the pointer over `Motion.Fast`, a `Brand` edge and
+the focus ring with the keyboard on it) next; then the bell (`Bell`, a 6 px `Critical` dot while anything needs attention; it opens the notifications flyout, below; its name says
+how many items, "Notifications, 4 items need attention") and the avatar button (opens the account menu; the 26 DIP avatar on a 30 DIP `BrandSoft` disc, a 2 DIP ring); then the caption buttons.
+When the number of items that need attention goes up, the bell's dot grows to `Motion.PulseScale` (1.6) and back once (`Motion.Standard` each way,
+`Ease.Decelerate`); it never loops, and does not move when animations are off. In a Compact window the title bar is 40 DIP, the search becomes a
 "Search" icon plus `Ctrl K` key caps button, and the bell and avatar are hidden. Text on Mica uses grayscale rendering.
 
 **Notifications flyout** (`Shell/NotificationsFlyout`, view model `NotificationsViewModel`). The bell opens it under itself, right edges aligned,
@@ -1089,17 +1212,21 @@ action, which closes the flyout and opens the screen on that record or filter. B
 needs attention" with a green check; "Checking what needs attention" while the first answer is on its way; the load's error with Retry (never the empty
 state when a call failed). It loads each time it opens; the dashboard also hands it its list whenever it loads, so the dot is right from the first
 screen. Opening it moves the focus to its first action, Tab stays inside, and Esc, a click outside, the bell again or going to another screen close
-it (focus returns to the bell). It is not shown in a Compact window, where the bell is hidden.
+it (focus returns to the bell). It is not shown in a Compact window, where the bell is hidden. It fades in and drops
+`Motion.MenuDrop` (6 DIP) into place over `Motion.Menu` (160, `Ease.Decelerate`); focus moves into it at once. It closes at once.
 
 ### 6.4 Command palette
 
 `CommandPaletteView` (`Shell/`), bound to `CommandPaletteViewModel`: an `ElevatedSurface` (`Level="Dialog"`) 640 DIP wide, just under the title bar, over a
-transparent layer (a click outside closes it). A 46 DIP query row (18 `Search` icon, 15 px field, a sync icon while searching, an `Esc` key cap), then a
+layer that a click outside closes it with, and the `Scrim`. Opening, the scrim fades in and the palette fades and scales up from `Motion.DialogScaleFrom`
+(0.96, from its top centre) over `Motion.Standard` with `Ease.Emphasized`; the field takes focus at once. Closing is a quick fade (`Motion.Fast`): the
+palette stops being `IsOpen`, stops taking the pointer and gives focus back at once, and is collapsed when the fade ends (at rest again: opacity 1, scale 1). A 46 DIP query row (18 `Search` icon, 15 px field, a sync icon while searching, an `Esc` key cap), then a
 list of grouped results at most 420 high.
 
 - Groups, in order: Recent, Donors, Patients, Requests, Actions, Go to, Settings. With an empty query it shows recent items, then actions and screens.
 - Donors, patients and requests come from the API's record search, debounced 150 ms, at most five of each kind the user may open. Screens, actions
   and settings are filtered locally: every word of the query must appear in the title or subtitle.
+- The highlighted row has the ruby tint (`Selected`) and a 3 DIP `Brand` bar at its left edge; under the pointer a row shows `Hover`.
 - Up and Down move (wrapping), Enter runs the selected row, Esc closes. The result rows show the icon, title, subtitle and the action's shortcut as
   key caps. No match shows "No results for "xyz"" (a polite live region).
 - The list scrolls by pixels. While rows are below the ones it shows, its bottom 28 DIP fade into the surface (`Brush.LayerFade`), so a list taller than
@@ -1134,7 +1261,7 @@ Not built: Ctrl+S (save) and Ctrl+/ (shortcut sheet), and F6 does not visit the 
   `MainWindow.CreateBadge`; none when the count is zero. The item description reads "{n} blood groups below their minimum". It is rebuilt on
   `ThemeService.Changed`. (The number is drawn in the app's font, `Font.Family`.)
 - **Progress:** `Indeterminate` while a call waits on a waking server (`IsServerWaking`), otherwise none. An error state of the progress is not built.
-- **Thumbnail buttons:** "Record donation" (`Drop` icon) and "Book appointment" (`Calplus`), white outline icons, running `RecordDonationCommand` and
+- **Thumbnail buttons:** "Record donation" (`Drop` icon) and "Book appointment" (`Calplus`), white Fluent icons (the 16 px regular drawing, filled), running `RecordDonationCommand` and
   `BookAppointmentCommand` without dismissing the thumbnail.
 - **Window title:** "Lifestream, Donors" (`ShellViewModel.WindowTitle`, from the page's `PageTitle`), so the thumbnail and Alt+Tab say which screen is
   open. Give every new screen a meaningful `PageTitle`.
@@ -1269,8 +1396,8 @@ Notes on the skeleton:
 - `Section.Padding="0"` removes the default body padding. A header row is needed for the panel's rounded top corners: `Section` clips only the bottom
   corners of its content area, so give a list panel a `Header` (as above) so the grid's square header row sits under it. A render check of this
   combination has not been done yet.
-- `ListFooter` is the existing 2.0 paging footer (`Features/ListScreens/ListFooter`; data context is the list view model). It still uses 2.0 brush names
-  and Segoe glyph icons; restyle it to `Button.Secondary.Small` with `controls:Icon` (`Chevl`, `Chevr`) when you rebuild the first list.
+- `ListFooter` is the paging footer (`Features/ListScreens/ListFooter`; data context is the list view model): `Button.Icon.Small` buttons with
+  `controls:Icon` `Chevl` and `Chevr`.
 - The gap between list and panel should be 20 DIP, but no `Inset.L20` token exists; the skeleton uses `Inset.L24`. Add `Inset.L20` to `Tokens.xaml`
   rather than writing the literal in the view.
 - Where the panel sits relative to the window edge is not settled in code: the shell's `PageHost` margin (32 DIP) keeps a side panel inside the page area.
@@ -1457,6 +1584,54 @@ profile pages use `MaxWidth.Settings` (960), centred, with `Section`s.
 - [ ] A skeleton is announced once as "Loading"; the load becomes an error state after 10 s.
 - [ ] Works at 125 % and 150 % text scaling: no fixed heights on text rows (`MinHeight`, not `Height`), nothing clipped at 1024 x 640.
 - [ ] Verified once with a Windows high-contrast theme (3.3).
+
+### 7.11 The sign-in screen and the dashboard (2.2 "Ruby")
+
+**Sign-in (`Auth/LoginView.xaml`).** The form on its own `Layer` at the left (560 DIP, 440 below 1280) and the brand side `Hero` at the right.
+
+- Form side: the brand row (`LogoMark` 34 and the wordmark `Wordmark`, 4.3; its automation name is "Lifestream"), the heading, the fields, Sign
+  in, the demo and the footer. The view puts the keyboard in `UsernameBox` as soon as it loads, before any animation.
+- Brand side: `Brush.Hero` fills the whole column, under the title bar too. Its lower half carries the stream (`Auth/HeroWaves.cs`): four ribbons,
+  strokes along three periods of a smooth wave, each period as wide as the panel, centred at 0.66 / 0.75 / 0.85 / 0.94 of the height, swinging
+  0.05 / 0.06 / 0.04 / 0.05 and 0.11 / 0.16 / 0.09 / 0.14 thick (shares of the height), in `HeroWave2` / `HeroWave` / `HeroWave` / `HeroWave2`. No
+  ribbon reaches above half the height (`HeroWaves.TopShare`), so the brand row stays on the bare gradient. Each ribbon is cached as a bitmap
+  (`BitmapCache`, scale 0.5) and drifts by exactly one period per loop, in `Motion.Ambient` times 1, 1.35, 0.8 and 1.7, left, right, left, right,
+  from its own phase: the loop has no seam and nothing is redrawn while it moves. It runs only while the view is loaded and shown, its window is
+  not minimized and `MotionSettings.AnimationsEnabled` is true; otherwise the ribbons stand still. It is hidden from UI Automation and hit testing.
+- `HeroBlock` is centred in `HeroContent` (`Pad.24`): the brand row `HeroBrand` (`LogoMark` 72; "Every drop, accounted for." `FontSize.Title`
+  SemiBold `OnHero`; "From donor to patient, every unit traced." `Text.Body` `OnHero2`), `Inset.B24`, then the frosted card `HeroCard`
+  (`Radius.14`): a plum scrim (`Color.HeroEnd` at 40 %) under the `HeroCard` fill with a 1 DIP `HeroCardStroke` edge, `Pad.16`. On it: the overline
+  (`FontSize.Label` SemiBold `OnHero2`), the title (`FontSize.Section` SemiBold `OnHero`), the compatibility matrix, its legend (`OnHero`, 12) and
+  the caption (`Text.Body`, `OnHero2`).
+- The matrix: 40 DIP cells in 50 DIP columns (`Inset.H5`), group labels 12 SemiBold `OnHero`, "Donor" and "Patient" in `OnHero2`. Not by colour
+  alone: can give is a filled `OnHero` dot at 78 %, cannot give an `OnHero2` ring at 70 %, a universal donor or recipient (the O− row, the AB+
+  column) a full dot with a 14 DIP `Brand` core. The legend shows the dot and the cored dot with their words.
+- Contrast: every hero text is `OnHero` or `OnHero2` and meets 4.5:1 on each stop of `Brush.Hero`; text on the card meets it with both ribbons
+  under the scrim too (`RubySignInTests`, computed from the tokens in both themes).
+- Folding (`LoginView.ApplyLayout`): the side is never scaled. When it does not fit at its natural size it sheds, in order, the caption, the
+  overline, the supporting line and the brand row; when the matrix itself does not fit, or the window is narrower than 900, the whole side folds
+  away and the form takes the window. At 1024 x 700 the card shows without the brand row.
+- Entrance, once per view: the form's parts (`BrandRow`, `HeadingBlock`, `FieldsBlock`, `SignInPart`, `DemoBlock`, `Footer`) fade in and rise
+  `Motion.PageRise` (10) over `Motion.PageEnter` (240) with `Ease.Emphasized`, `MotionSettings.Stagger` (40) apart; the mark fades in and scales
+  from 0.9 with `Ease.Pop` over `Motion.Emphasized`, two staggers in. The animations stop at their end (`FillBehavior.Stop`), so at rest every part
+  is at opacity 1 and a translate of exactly 0 and the mark at scale 1. The entrance moves holders, never a button (its own transforms stay its own).
+  The helper is `Auth/Entrance.cs`.
+- The wait card: its edge is `BrandSoftStrong`, the step picture sits on a `BrandSoft` tile (`Radius.Control`) and is drawn in `Brand` and
+  `BrandSoftStrong` (`WakeStepArt`), the active step's spinner is `Brand` (`WakeSpinner`), a finished step keeps its `Success` tick. Every text,
+  live region and automation name is unchanged. `WakingNotice` (every other waiting operation): `BrandSoft` fill, `BrandSoftStrong` edge, the sync
+  glyph in `BrandText`; the glyph and the words carry the meaning.
+
+**Dashboard (`Features/Dashboard`).** Each panel (`AttentionPanel`, `TodayPanel`, `StockPanel`, `DonationsFrame`) sits in a `DashboardCard`
+(`DashboardCard.cs`, template in `DashboardView.xaml`); the layout code places the cards, and the panels' outer margins are on the cards.
+
+- Card look: two empty `Border`s behind the panel cast the shadow, never an effect on the panel: `RestShadow` (`Elevation.Card.*`) and
+  `HoverShadow` (`Elevation.CardHover.*`, opacity 0 at rest), both `Radius.Panel` in `Color.CardShadow`.
+- Hover: the card rises `Motion.CardLift` (2) and `HoverShadow` fades in, over `Motion.Standard` with `Ease.Decelerate`; leaving brings it back to
+  exactly 0. The card is not a tab stop and has no automation peer: screen readers meet the panel.
+- Entrance: the first time the page is ready in a visit, the four cards fade in and rise in reading order with the same entrance as sign-in. A
+  refresh does not play it again; leaving the page and coming back does. With animations off nothing moves.
+- The chart reads `Color.Chart1` (donated, ruby), `Color.Chart2` (issued), `Color.ChartGrid`, `Color.ChartText` and `Color.Layer` when it draws and
+  redraws when the theme changes (`DashboardCardTests` checks both themes).
 
 ## 8. Testing
 

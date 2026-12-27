@@ -11,7 +11,7 @@ namespace Lifestream.Desktop.Tests;
 /// </summary>
 public sealed partial class ReleaseConfigTests
 {
-    private const string Version = "2.1.9";
+    private const string Version = "2.2.0";
 
     private static string Text(string relative) => File.ReadAllText(RepoPaths.Find(relative)).Replace("\r\n", "\n", StringComparison.Ordinal);
 
@@ -64,7 +64,7 @@ public sealed partial class ReleaseConfigTests
         var changelog = Text("CHANGELOG.md");
         var section = Section(changelog, Version);
 
-        Assert.StartsWith("Lifestream 2.1", section, StringComparison.Ordinal);
+        Assert.StartsWith("Lifestream 2.2", section, StringComparison.Ordinal);
         Assert.True(section.Contains("### Look and feel", StringComparison.Ordinal) || section.Contains("### Fixed", StringComparison.Ordinal), "the section has a heading users know: Look and feel, or Fixed");
 
         // Release text goes public: no credential, connection string, token, e-mail address, local path or internal run folder.
@@ -93,7 +93,7 @@ public sealed partial class ReleaseConfigTests
         var readme = Text("README.md");
         var install = readme[readme.IndexOf("## Install", StringComparison.Ordinal)..readme.IndexOf("## Try it", StringComparison.Ordinal)];
 
-        Assert.Contains("https://github.com/maiznadeem/Lifestream/releases/tag/v2.1.9", install, StringComparison.Ordinal);
+        Assert.Contains("https://github.com/maiznadeem/Lifestream/releases/tag/v2.2.0", install, StringComparison.Ordinal);
         Assert.Contains("More info", install, StringComparison.Ordinal);
         Assert.Contains("Run anyway", install, StringComparison.Ordinal);
         Assert.Contains("not code-signed", install, StringComparison.Ordinal);

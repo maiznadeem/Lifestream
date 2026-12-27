@@ -2,8 +2,11 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <!-- Vector artwork shared by the whole app. There are no raster images in the build (SHELL-43). Artwork with colour follows the theme, so it
        lives with the colours: the default avatar is Image.DefaultAvatar in Colors.Light.xaml / Colors.Dark.xaml, and the app mark is the
-       controls:LogoMark control (Controls/LogoMark.cs, Controls/Surfaces.xaml). The geometry below is the mark of direction A, in a 32 x 32 grid:
-       a blood drop with a white stream wave across its belly (the same shape as the app icon, tools/generate-icons.ps1). -->
-  <Geometry x:Key="Geometry.LogoDrop">M16,2.5 C16,2.5 6.2,13.2 6.2,19.6 A9.8,9.8 0 0 0 25.8,19.6 C25.8,13.2 16,2.5 16,2.5 Z</Geometry>
-  <Geometry x:Key="Geometry.LogoWave">M10.6,20.4 C12.4,18.8 14.2,18.8 16,20.4 C17.8,22 19.6,22 21.4,20.4</Geometry>
+       controls:LogoMark control (Controls/LogoMark.cs, Controls/Surfaces.xaml). The geometry below is the 2.2 "Ruby" mark, in a 32 x 32 grid:
+       a red blood cell (Brush.LogoFill, a radial gradient) with its soft central dimple, a shine arc at its upper left and a white stream arc
+       running along its lower right rim (the same shapes as the app icon, tools/generate-icons.ps1). -->
+  <EllipseGeometry x:Key="Geometry.LogoCell" Center="16,16" RadiusX="13" RadiusY="13" />
+  <EllipseGeometry x:Key="Geometry.LogoDimple" Center="16.6,17" RadiusX="6" RadiusY="5.2" />
+  <Geometry x:Key="Geometry.LogoShine">M6.8,13 A10,10 0 0 1 13.6,6.3</Geometry>
+  <Geometry x:Key="Geometry.LogoStream">M20.5,26.2 A11,11 0 0 0 27,18.5</Geometry>
 </ResourceDictionary>

@@ -381,7 +381,7 @@ public sealed class RuntimeTests
     public void Views_NeverSetTheirOwnDataContext_TheNavigationHostDoes()
     {
         var desktop = Lifestream.Client.Tests.RepoPaths.Find("src/Lifestream.Desktop");
-        var viewFiles = Directory.EnumerateFiles(desktop, "*View.xaml.cs", SearchOption.AllDirectories).Where(f => !f.EndsWith("RecordPicker.xaml.cs", StringComparison.Ordinal)).ToList();
+        var viewFiles = Directory.EnumerateFiles(desktop, "*View.xaml.cs", SearchOption.AllDirectories).Where(f => !f.EndsWith("RecordPicker.xaml.cs", StringComparison.Ordinal) && !f.EndsWith("ToastView.xaml.cs", StringComparison.Ordinal)).ToList(); // ToastView.xaml.cs also holds ToastHost, which gives each toast its item
         var xamlViews = Directory.EnumerateFiles(desktop, "*View.xaml", SearchOption.AllDirectories).Where(f => !f.EndsWith("RecordPicker.xaml", StringComparison.Ordinal) && !f.EndsWith("ToastView.xaml", StringComparison.Ordinal)).ToList();
 
         Assert.NotEmpty(viewFiles);

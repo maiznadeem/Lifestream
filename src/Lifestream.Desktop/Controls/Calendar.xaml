@@ -7,8 +7,8 @@
   </ResourceDictionary.MergedDictionaries>
 
   <!-- The date field's calendar (SHELL-26) of direction A. WPF's own Calendar templates set Verdana at 9.5, 10 and 10.5 DIP in their day names, headers and day buttons, so every part
-       of it is themed here from the type scale: 13 SemiBold month header, 13 Medium day names, 13 days in 32 x 32 buttons (radius 4). Today is a 1 px Primary ring, the selected day
-       a Primary fill with OnPrimary text, hover is Hover, days of the other months are Ink3. The arrows are small subtle icon buttons (28 x 28, Chevl / Chevr).
+       of it is themed here from the type scale: 13 SemiBold month header, 13 Medium day names, 13 days in 32 x 32 buttons (radius 4). Today is a 1 px Brand ring with SemiBold
+       BrandText, the selected day a Brand fill with OnBrand text, hover is Hover, days of the other months are Ink3. The arrows are small subtle icon buttons (28 x 28, Chevl / Chevr).
        Calendar.Lifestream is the bare calendar (the date field wraps it in its own surface); Calendar.Popup draws the menu surface itself (Layer, 1 px Stroke, radius 8, the flyout
        shadow in a Border behind it) and is what the DatePicker gives its calendar. -->
   <Style x:Key="CalendarNavButton.Lifestream" TargetType="Button">
@@ -87,7 +87,9 @@
           </controls:CrispBorder>
           <ControlTemplate.Triggers>
             <Trigger Property="IsToday" Value="True">
-              <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Brush.Primary}" />
+              <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Brush.Brand}" />
+              <Setter Property="Foreground" Value="{DynamicResource Brush.BrandText}" />
+              <Setter Property="FontWeight" Value="SemiBold" />
             </Trigger>
             <Trigger Property="IsInactive" Value="True">
               <Setter Property="Foreground" Value="{DynamicResource Brush.Ink3}" />
@@ -96,9 +98,9 @@
               <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Brush.Hover}" />
             </Trigger>
             <Trigger Property="IsSelected" Value="True">
-              <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Brush.Primary}" />
-              <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Brush.Primary}" />
-              <Setter Property="Foreground" Value="{DynamicResource Brush.OnPrimary}" />
+              <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Brush.Brand}" />
+              <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Brush.Brand}" />
+              <Setter Property="Foreground" Value="{DynamicResource Brush.OnBrand}" />
             </Trigger>
             <Trigger Property="controls:FocusAssist.ShowRing" Value="True">
               <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Brush.Focus}" />
@@ -109,7 +111,7 @@
                 <Condition Property="controls:FocusAssist.ShowRing" Value="True" />
                 <Condition Property="IsSelected" Value="True" />
               </MultiTrigger.Conditions>
-              <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Brush.OnPrimary}" />
+              <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Brush.OnBrand}" />
             </MultiTrigger>
             <Trigger Property="IsBlackedOut" Value="True">
               <Setter Property="Foreground" Value="{DynamicResource Brush.Ink3}" />
@@ -148,9 +150,9 @@
               <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Brush.Hover}" />
             </Trigger>
             <Trigger Property="HasSelectedDays" Value="True">
-              <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Brush.Primary}" />
-              <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Brush.Primary}" />
-              <Setter Property="Foreground" Value="{DynamicResource Brush.OnPrimary}" />
+              <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Brush.Brand}" />
+              <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Brush.Brand}" />
+              <Setter Property="Foreground" Value="{DynamicResource Brush.OnBrand}" />
             </Trigger>
             <Trigger Property="controls:FocusAssist.ShowRing" Value="True">
               <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Brush.Focus}" />
@@ -161,7 +163,7 @@
                 <Condition Property="controls:FocusAssist.ShowRing" Value="True" />
                 <Condition Property="HasSelectedDays" Value="True" />
               </MultiTrigger.Conditions>
-              <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Brush.OnPrimary}" />
+              <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Brush.OnBrand}" />
             </MultiTrigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
@@ -249,7 +251,7 @@
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="Calendar">
-          <Grid x:Name="PART_Root" Margin="{DynamicResource Inset.L12T6R12B20}" SnapsToDevicePixels="True">
+          <Grid x:Name="PART_Root" Margin="{DynamicResource Inset.L12T6R12B20}" SnapsToDevicePixels="True" controls:PopupMotion.DropIn="True">
             <Border Background="{DynamicResource Brush.Layer}" CornerRadius="{StaticResource Radius.Panel}" IsHitTestVisible="False">
               <Border.Effect>
                 <DropShadowEffect BlurRadius="{StaticResource Elevation.Flyout.Blur}" ShadowDepth="{StaticResource Elevation.Flyout.Offset}" Direction="270"
@@ -303,6 +305,47 @@
     </Setter>
   </Style>
 
+  <!-- The date picker's focus bar: hidden at rest; while the picker has the focus or its calendar is open it fades in and grows from the centre (ScaleX 0 to 1,
+       Motion.Standard, Ease.Emphasized) in Brand, as on a text field. -->
+  <controls:AnyTrueConverter x:Key="Calendar.AnyTrue" />
+  <Style x:Key="DatePicker.FocusBar" TargetType="Border">
+    <Setter Property="Opacity" Value="0" />
+    <Setter Property="RenderTransformOrigin" Value="0.5,0.5" />
+    <Setter Property="RenderTransform">
+      <Setter.Value>
+        <ScaleTransform ScaleX="0" ScaleY="1" />
+      </Setter.Value>
+    </Setter>
+    <Style.Triggers>
+      <DataTrigger Value="True">
+        <DataTrigger.Binding>
+          <MultiBinding Converter="{StaticResource Calendar.AnyTrue}">
+            <Binding Path="IsKeyboardFocusWithin" RelativeSource="{RelativeSource AncestorType=DatePicker}" />
+            <Binding Path="IsDropDownOpen" RelativeSource="{RelativeSource AncestorType=DatePicker}" />
+          </MultiBinding>
+        </DataTrigger.Binding>
+        <DataTrigger.EnterActions>
+          <BeginStoryboard>
+            <Storyboard>
+              <DoubleAnimation Storyboard.TargetProperty="Opacity" To="1" Duration="{StaticResource Motion.Fast}" />
+              <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1" Duration="{StaticResource Motion.Standard}"
+                               EasingFunction="{StaticResource Ease.Emphasized}" />
+            </Storyboard>
+          </BeginStoryboard>
+        </DataTrigger.EnterActions>
+        <DataTrigger.ExitActions>
+          <BeginStoryboard>
+            <Storyboard>
+              <DoubleAnimation Storyboard.TargetProperty="Opacity" To="0" Duration="{StaticResource Motion.Fast}" />
+              <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="0" Duration="{StaticResource Motion.Fast}"
+                               EasingFunction="{StaticResource Ease.Accelerate}" />
+            </Storyboard>
+          </BeginStoryboard>
+        </DataTrigger.ExitActions>
+      </DataTrigger>
+    </Style.Triggers>
+  </Style>
+
   <!-- The standard date picker: the input look (Layer fill, Stroke2 border with a StrokeStrong bottom edge, radius 6, a 2 px Primary bar on focus, Critical on error) with a Cal icon
        button at the right; its calendar is the menu surface. (The app's DateField hosts a Calendar directly and has its own field.) -->
   <Style x:Key="DatePicker.Lifestream" TargetType="DatePicker">
@@ -327,8 +370,8 @@
                     Foreground="{DynamicResource Brush.Ink3}" AutomationProperties.Name="Open calendar" ToolTip="Open calendar">
               <controls:Icon Kind="Cal" Size="16" />
             </Button>
-            <Border x:Name="Underline" Height="2" VerticalAlignment="Bottom" CornerRadius="{StaticResource Radius.Underline}" Margin="{DynamicResource Inset.H1}"
-                    Background="{DynamicResource Brush.Primary}" Visibility="Collapsed" IsHitTestVisible="False" />
+            <Border x:Name="Underline" Style="{StaticResource DatePicker.FocusBar}" Height="2" VerticalAlignment="Bottom" CornerRadius="{StaticResource Radius.Underline}"
+                    Margin="{DynamicResource Inset.H1}" Background="{DynamicResource Brush.Brand}" IsHitTestVisible="False" />
             <Border x:Name="ErrorBar" Height="2" VerticalAlignment="Bottom" CornerRadius="{StaticResource Radius.Underline}" Margin="{DynamicResource Inset.H1}"
                     Background="{DynamicResource Brush.Critical}" Visibility="Collapsed" IsHitTestVisible="False" />
             <Popup x:Name="PART_Popup" AllowsTransparency="True" Placement="Bottom" PlacementTarget="{Binding ElementName=PART_Root}" HorizontalOffset="-12" VerticalOffset="-4" StaysOpen="False" />
@@ -349,12 +392,6 @@
                   </Storyboard>
                 </BeginStoryboard>
               </Trigger.ExitActions>
-            </Trigger>
-            <Trigger Property="IsKeyboardFocusWithin" Value="True">
-              <Setter TargetName="Underline" Property="Visibility" Value="Visible" />
-            </Trigger>
-            <Trigger Property="IsDropDownOpen" Value="True">
-              <Setter TargetName="Underline" Property="Visibility" Value="Visible" />
             </Trigger>
             <Trigger Property="Validation.HasError" Value="True">
               <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource Brush.Critical}" />

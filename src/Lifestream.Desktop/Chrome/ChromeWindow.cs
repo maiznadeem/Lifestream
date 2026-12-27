@@ -57,6 +57,10 @@ public class ChromeWindow : Window
     public static readonly DependencyProperty IsDialogProperty =
         DependencyProperty.Register(nameof(IsDialog), typeof(bool), typeof(ChromeWindow), new FrameworkPropertyMetadata(false));
 
+    /// <summary>True while the content under the caption buttons is the sign-in hero: the glyphs turn <c>OnHero</c> so they read on ruby.</summary>
+    public static readonly DependencyProperty CaptionOnHeroProperty =
+        DependencyProperty.Register(nameof(CaptionOnHero), typeof(bool), typeof(ChromeWindow), new FrameworkPropertyMetadata(false));
+
     public static readonly DependencyProperty IsMaximizeHoveredProperty =
         DependencyProperty.Register(nameof(IsMaximizeHovered), typeof(bool), typeof(ChromeWindow), new FrameworkPropertyMetadata(false));
 
@@ -117,6 +121,8 @@ public class ChromeWindow : Window
 
     /// <summary>Dialogs have only a close button and cannot be resized or maximized.</summary>
     public bool IsDialog { get => (bool)GetValue(IsDialogProperty); set => SetValue(IsDialogProperty, value); }
+
+    public bool CaptionOnHero { get => (bool)GetValue(CaptionOnHeroProperty); set => SetValue(CaptionOnHeroProperty, value); }
 
     public bool IsMaximizeHovered { get => (bool)GetValue(IsMaximizeHoveredProperty); private set => SetValue(IsMaximizeHoveredProperty, value); }
 

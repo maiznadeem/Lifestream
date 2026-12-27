@@ -7,10 +7,11 @@ using System.Windows.Media;
 namespace Lifestream.Desktop.Controls;
 
 /// <summary>
-/// One outline icon of the direction A set (Controls/IconData.cs, from tools/icons/icons-a.svg): 24 x 24 geometry drawn at <see cref="Size"/>
-/// with a 1.5/24 round stroke in <see cref="Foreground"/>, which inherits the text colour of its container. <see cref="IsFilled"/> fills the
-/// icon's "duo" area at 14 % of the colour (the selected sidebar item). Decorative: it is hidden from UI Automation, so the button or text next
-/// to it carries the name.
+/// One Microsoft Fluent UI System Icon (MIT licence; Controls/IconData.cs, generated from tools/icons/fluent) drawn at <see cref="Size"/> as a filled
+/// shape in <see cref="Foreground"/>, which inherits the text colour of its container. The drawing comes from the smallest Fluent grid (16, 20 or 24)
+/// that is at least <see cref="Size"/>, so a 16 DIP icon is the set's own 16 px drawing, not a scaled 24. <see cref="IsFilled"/> draws the
+/// filled variant instead of the regular (outline) one: the selected sidebar item and empty states. Decorative: it is hidden from UI Automation,
+/// so the button or text next to it carries the name.
 /// </summary>
 public sealed class Icon : FrameworkElement
 {
@@ -26,10 +27,11 @@ public sealed class Icon : FrameworkElement
     public static readonly DependencyProperty IsFilledProperty =
         DependencyProperty.Register(nameof(IsFilled), typeof(bool), typeof(Icon), new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsRender));
 
+    /// <summary>Ignored since 2.2 (the Fluent icons are filled shapes, not strokes); kept so existing XAML that sets it still loads.</summary>
     public static readonly DependencyProperty StrokeWidthProperty =
-        DependencyProperty.Register(nameof(StrokeWidth), typeof(double), typeof(Icon), new FrameworkPropertyMetadata(1.5, FrameworkPropertyMetadataOptions.AffectsRender));
+        DependencyProperty.Register(nameof(StrokeWidth), typeof(double), typeof(Icon), new FrameworkPropertyMetadata(1.5));
 
-    private static readonly ConcurrentDictionary<IconKind, (Geometry Stroke, Geometry? Duo, bool Dots)> Cache = new();
+    private static readonly ConcurrentDictionary<(IconKind Kind, int Grid, bool Filled), Geometry> Cache = new();
 
     static Icon()
     {
@@ -40,18 +42,41 @@ public sealed class Icon : FrameworkElement
 
     public IconKind Kind { get => (IconKind)GetValue(KindProperty); set => SetValue(KindProperty, value); }
 
-    /// <summary>Edge length in DIP: 16 inside buttons, 18 in lists and the sidebar, 20 for page-level marks.</summary>
+    /// <summary>Edge length in DIP: 16 inside buttons, 18 in lists and the sidebar, 20 for page-level marks, 32 in empty states.</summary>
     public double Size { get => (double)GetValue(SizeProperty); set => SetValue(SizeProperty, value); }
 
     public Brush Foreground { get => (Brush)GetValue(ForegroundProperty); set => SetValue(ForegroundProperty, value); }
 
+    /// <summary>Draws the Fluent filled variant instead of the regular one.</summary>
     public bool IsFilled { get => (bool)GetValue(IsFilledProperty); set => SetValue(IsFilledProperty, value); }
 
-    /// <summary>Stroke width in the icon's 24-unit grid (1.5 by default).</summary>
+    /// <summary>Ignored since 2.2: the icons are filled shapes. Use <see cref="IsFilled"/> for a heavier mark.</summary>
     public double StrokeWidth { get => (double)GetValue(StrokeWidthProperty); set => SetValue(StrokeWidthProperty, value); }
 
-    /// <summary>The frozen 24 x 24 geometry of an icon (for tests and for code that draws icons itself).</summary>
-    public static Geometry GeometryOf(IconKind kind) => Load(kind).Stroke;
+    /// <summary>The frozen 24 x 24 regular geometry of an icon (for tests and for code that draws icons itself).</summary>
+    public static Geometry GeometryOf(IconKind kind) => GeometryOf(kind, 24, filled: false);
+
+    /// <summary>The frozen geometry of an icon drawn on the Fluent grid that serves <paramref name="size"/> (in that grid's units; see <see cref="GridFor"/>).</summary>
+    public static Geometry GeometryOf(IconKind kind, double size, bool filled) => Load(kind, GridFor(kind, size), filled);
+
+    /// <summary>The grid an icon of this size is drawn from: the smallest of the kind's grids (16, 20, 24) that is at least the size, else 24.</summary>
+    public static int GridFor(IconKind kind, double size)
+    {
+        if (!IconData.All.TryGetValue(kind, out var arts))
+        {
+            return 24;
+        }
+
+        foreach (var art in arts)
+        {
+            if (art.Grid >= size)
+            {
+                return art.Grid;
+            }
+        }
+
+        return arts[^1].Grid;
+    }
 
     protected override Size MeasureOverride(Size availableSize) => new(Size, Size);
 
@@ -63,42 +88,26 @@ public sealed class Icon : FrameworkElement
             return;
         }
 
-        var (stroke, duo, dots) = Load(Kind);
-        var scale = Size / 24.0;
+        var grid = GridFor(Kind, Size);
+        var geometry = Load(Kind, grid, IsFilled);
+        var scale = Size / grid;
         drawingContext.PushTransform(new ScaleTransform(scale, scale));
-        if (IsFilled && duo is not null)
-        {
-            var fill = brush.CloneCurrentValue();
-            fill.Opacity = 0.14;
-            fill.Freeze();
-            drawingContext.DrawGeometry(fill, null, duo);
-        }
-
-        var pen = new Pen(brush, dots ? 3 : StrokeWidth) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round, LineJoin = PenLineJoin.Round };
-        pen.Freeze();
-        drawingContext.DrawGeometry(null, pen, stroke);
+        drawingContext.DrawGeometry(brush, null, geometry);
         drawingContext.Pop();
     }
 
     protected override AutomationPeer OnCreateAutomationPeer() => new IconAutomationPeer(this);
 
-    private static (Geometry Stroke, Geometry? Duo, bool Dots) Load(IconKind kind) => Cache.GetOrAdd(kind, static k =>
+    private static Geometry Load(IconKind kind, int grid, bool filled) => Cache.GetOrAdd((kind, grid, filled), static key =>
     {
-        if (!IconData.All.TryGetValue(k, out var data))
+        if (!IconData.All.TryGetValue(key.Kind, out var arts) || Array.Find(arts, a => a.Grid == key.Grid) is not { Regular: not null } art)
         {
-            return (Geometry.Empty, null, false);
+            return Geometry.Empty;
         }
 
-        var stroke = Geometry.Parse(data.Stroke);
-        stroke.Freeze();
-        Geometry? duo = null;
-        if (data.Duo.Length > 0)
-        {
-            duo = Geometry.Parse(data.Duo);
-            duo.Freeze();
-        }
-
-        return (stroke, duo, data.Dots);
+        var geometry = Geometry.Parse(key.Filled ? art.Filled : art.Regular);
+        geometry.Freeze();
+        return geometry;
     });
 
     /// <summary>Icons are decoration: not in the control or content view, so screen readers skip them.</summary>

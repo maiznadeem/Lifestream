@@ -4,6 +4,7 @@ using System.Windows;
 using System.Windows.Controls;
 using Lifestream.Client.Common;
 using Lifestream.Client.Features.Dashboard;
+using Lifestream.Desktop.Auth;
 using Lifestream.Desktop.Controls;
 using Lifestream.Desktop.Theme;
 using LiveChartsCore;
@@ -23,7 +24,8 @@ namespace Lifestream.Desktop.Features.Dashboard;
 /// The top row ("Needs attention" and today's appointments) is as tall as its content, and the bottom row (stock and the chart) takes the rest of the
 /// page, so the dashboard fits 1280 x 800 without scrolling and leaves no empty bands in a larger window. "Needs attention" shows as many rows as the
 /// window has room for (the view model words the count and "View all"). A compact window stacks the panels in one column at their own heights and only
-/// the page scrolls.
+/// the page scrolls. 2.2: each panel sits on a <see cref="DashboardCard"/> (ambient shadow, hover lift), and the four cards enter one after another
+/// (fade and rise, MotionSettings.Stagger apart) the first time the page is ready in a visit; a refresh does not replay it.
 /// </summary>
 public partial class DashboardView : UserControl
 {
@@ -41,15 +43,46 @@ public partial class DashboardView : UserControl
         {
             ThemeService.Changed += OnThemeChanged;
             BreakpointDescriptor.AddValueChanged(this, OnBreakpointChanged);
+            if (_model is null)
+            {
+                Attach(DataContext as DashboardViewModel); // shown again after it was unloaded: listen to the model again
+            }
+
             ApplyLayout();
+            EnterOnce();
         };
         Unloaded += (_, _) =>
         {
             ThemeService.Changed -= OnThemeChanged;
             BreakpointDescriptor.RemoveValueChanged(this, OnBreakpointChanged);
             Detach();
+            Entrance.Stop(Cards);
+            _entered = false; // the next visit enters again
         };
         PageScroll.SizeChanged += (_, _) => ApplyLayout();
+    }
+
+    private bool _entered;
+
+    /// <summary>The four panels' cards, in the order they enter.</summary>
+    internal IReadOnlyList<UIElement> Cards => [AttentionCard, TodayCard, StockCard, ChartCard];
+
+    /// <summary>How many times the entrance has played in this view (for tests).</summary>
+    internal int EntranceCount { get; private set; }
+
+    /// <summary>Plays the cards' entrance the first time the page is ready while loaded; later loads of the same visit (a refresh) show at once.</summary>
+    private void EnterOnce()
+    {
+        if (_entered || !IsLoaded || _model is not { State: LoadState.Ready })
+        {
+            return;
+        }
+
+        _entered = true;
+        if (Entrance.Play(this, Cards))
+        {
+            EntranceCount++;
+        }
     }
 
     /// <summary>The donations chart (for tests).</summary>
@@ -58,7 +91,13 @@ public partial class DashboardView : UserControl
     private void OnDataContextChanged(object sender, DependencyPropertyChangedEventArgs e)
     {
         Detach();
-        _model = e.NewValue as DashboardViewModel;
+        Attach(e.NewValue as DashboardViewModel);
+        ApplyLayout();
+    }
+
+    private void Attach(DashboardViewModel? model)
+    {
+        _model = model;
         if (_model is not null)
         {
             _model.ChartDataChanged += OnChartDataChanged;
@@ -68,8 +107,6 @@ public partial class DashboardView : UserControl
                 Draw(_model);
             }
         }
-
-        ApplyLayout();
     }
 
     private void Detach()
@@ -89,6 +126,7 @@ public partial class DashboardView : UserControl
             // An error or the skeleton is shown in the window, not in the middle of a page as tall as the panels would be; and the appointments
             // list follows the height of "Needs attention" (its count text changes whenever its rows do).
             ApplyLayout();
+            EnterOnce();
         }
     }
 
@@ -133,18 +171,18 @@ public partial class DashboardView : UserControl
             BottomRow.Height = GridLength.Auto;
             RightTop.Width = new GridLength(0);
             StackRow.Height = GridLength.Auto;
-            Grid.SetRow(TodayPanel, 2);
-            Grid.SetColumn(TodayPanel, 0);
+            Grid.SetRow(TodayCard, 2);
+            Grid.SetColumn(TodayCard, 0);
             TodayBox.Cap = double.PositiveInfinity; // every appointment, at its own height: no scroll inside the page's scroll
-            AttentionPanel.Margin = ThemeTokens.Inset("Inset.B20");
+            AttentionCard.Margin = ThemeTokens.Inset("Inset.B20");
             StockColumn.Width = new GridLength(1, GridUnitType.Star);
             BottomGrid.ColumnDefinitions[1].Width = new GridLength(0);
             ChartColumn.Width = new GridLength(0);
             StockRow.Height = GridLength.Auto;
             ChartGap.Height = new GridLength(ThemeTokens.Space("Space.20"));
             ChartRow.Height = new GridLength(CompactChartHeight);
-            Grid.SetRow(DonationsFrame, 2);
-            Grid.SetColumn(DonationsFrame, 0);
+            Grid.SetRow(ChartCard, 2);
+            Grid.SetColumn(ChartCard, 0);
         }
         else
         {
@@ -153,9 +191,9 @@ public partial class DashboardView : UserControl
             BottomRow.Height = new GridLength(1, GridUnitType.Star);
             RightTop.Width = new GridLength(TodayColumnWidth);
             StackRow.Height = new GridLength(0);
-            Grid.SetRow(TodayPanel, 1);
-            Grid.SetColumn(TodayPanel, 2);
-            AttentionPanel.Margin = ThemeTokens.Inset("Inset.R20B20");
+            Grid.SetRow(TodayCard, 1);
+            Grid.SetColumn(TodayCard, 2);
+            AttentionCard.Margin = ThemeTokens.Inset("Inset.R20B20");
             var wide = breakpoint == Breakpoint.Wide;
             StockColumn.Width = new GridLength(wide ? 5 : 1, GridUnitType.Star);
             BottomGrid.ColumnDefinitions[1].Width = new GridLength(ThemeTokens.Space("Space.20"));
@@ -163,14 +201,14 @@ public partial class DashboardView : UserControl
             StockRow.Height = new GridLength(1, GridUnitType.Star);
             ChartGap.Height = new GridLength(0);
             ChartRow.Height = new GridLength(0);
-            Grid.SetRow(DonationsFrame, 0);
-            Grid.SetColumn(DonationsFrame, 2);
+            Grid.SetRow(ChartCard, 0);
+            Grid.SetColumn(ChartCard, 2);
         }
 
-        Grid.SetColumnSpan(TodayPanel, compact ? 3 : 1);
-        Grid.SetColumnSpan(AttentionPanel, compact ? 3 : 1);
-        Grid.SetColumnSpan(StockPanel, compact ? 3 : 1);
-        Grid.SetColumnSpan(DonationsFrame, compact ? 3 : 1);
+        Grid.SetColumnSpan(TodayCard, compact ? 3 : 1);
+        Grid.SetColumnSpan(AttentionCard, compact ? 3 : 1);
+        Grid.SetColumnSpan(StockCard, compact ? 3 : 1);
+        Grid.SetColumnSpan(ChartCard, compact ? 3 : 1);
 
         if (_model is not null)
         {

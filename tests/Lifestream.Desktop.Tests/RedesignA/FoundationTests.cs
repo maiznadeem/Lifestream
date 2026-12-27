@@ -72,22 +72,22 @@ public sealed class FoundationTests
                 .ToDictionary(k => k, k => (Hex(l, k), Hex(d, k)));
         });
 
-        Assert.Equal(("#FFF1F3F6", "#FF111418"), colours["Canvas"]);
-        Assert.Equal(("#FFFFFFFF", "#FF191D23"), colours["Layer"]);
-        Assert.Equal(("#FFF7F8FA", "#FF1F242B"), colours["Layer2"]);
-        Assert.Equal(("#FFE1E5EB", "#FF2A3038"), colours["Stroke"]);
-        Assert.Equal(("#FFC8CFD9", "#FF3B434E"), colours["Stroke2"]);
-        Assert.Equal(("#FF121820", "#FFEDF0F4"), colours["Ink"]);
-        Assert.Equal(("#FF47515F", "#FFAEB7C3"), colours["Ink2"]);
-        Assert.Equal(("#FF616D7C", "#FF8A95A3"), colours["Ink3"]); // light: the mock-up's #677382, darkened to reach 4.5:1 on the canvas, hovered and selected rows
-        Assert.Equal(("#FF1B2533", "#FFE8ECF1"), colours["Primary"]);
-        Assert.Equal(("#FFB4162E", "#FFF2596E"), colours["Blood"]);
-        Assert.Equal(("#FFFBE8EB", "#FF3A1A21"), colours["BloodSoft"]);
+        Assert.Equal(("#FFF6F4F5", "#FF141013"), colours["Canvas"]);
+        Assert.Equal(("#FFFFFFFF", "#FF1D181C"), colours["Layer"]);
+        Assert.Equal(("#FFFAF8F9", "#FF241E23"), colours["Layer2"]);
+        Assert.Equal(("#FFECE7E9", "#FF33292F"), colours["Stroke"]);
+        Assert.Equal(("#FFD6CDD1", "#FF463B42"), colours["Stroke2"]);
+        Assert.Equal(("#FF1A1216", "#FFF3EEF0"), colours["Ink"]);
+        Assert.Equal(("#FF4F454A", "#FFC2B6BC"), colours["Ink2"]);
+        Assert.Equal(("#FF6B6166", "#FF9A8D94"), colours["Ink3"]); // 2.2 "Ruby": warm neutrals; 5.3:1 or better on the canvas, hovered and selected rows
+        Assert.Equal(("#FFC41A3B", "#FFD42A50"), colours["Primary"]);
+        Assert.Equal(("#FFB3133A", "#FFF2596E"), colours["Blood"]);
+        Assert.Equal(("#FFFCEEF1", "#FF3A1A24"), colours["BloodSoft"]);
         Assert.Equal(("#FF0F6E45", "#FF52C58E"), colours["Success"]);
         Assert.Equal(("#FF8F5200", "#FFEBAA4C"), colours["Warning"]);
         Assert.Equal(("#FF1D5BB8", "#FF82B2F5"), colours["Info"]);
-        Assert.Equal(("#FFF2F4F7", "#FF1E232A"), colours["Hover"]);
-        Assert.Equal(("#FFEAF0F7", "#FF202832"), colours["Selected"]); // dark: the mock-up's #232B35, a shade deeper so Critical and Blood text reach 4.5:1 on a selected row
+        Assert.Equal(("#FFF6F2F4", "#FF272026"), colours["Hover"]);
+        Assert.Equal(("#FFFCEEF1", "#FF3A1E29"), colours["Selected"]); // a ruby tint; Critical and Blood text stay above 5:1 on it in both themes
         Assert.Equal(("#FFC42B1C", "#FFC42B1C"), colours["CloseHover"]);
     }
 
@@ -142,8 +142,8 @@ public sealed class FoundationTests
             return (a, b, c);
         });
 
-        Assert.Equal(Color.FromRgb(0xF1, 0xF3, 0xF6), light);
-        Assert.Equal(Color.FromRgb(0x11, 0x14, 0x18), dark);
+        Assert.Equal(Color.FromRgb(0xF6, 0xF4, 0xF5), light);
+        Assert.Equal(Color.FromRgb(0x14, 0x10, 0x13), dark);
         Assert.Equal(light, back);
     }
 
@@ -233,9 +233,21 @@ public sealed class FoundationTests
                 gallery.Children.Add(new ElevatedSurface { Level = ElevationLevel.Dialog, Content = new TextBlock { Text = "Dialog" } });
                 gallery.Children.Add(new DialogSurface { Title = "Cancel this appointment?", Content = new TextBlock { Text = "Body" } });
                 gallery.Children.Add(new SidePanel { IsOpen = true, Overline = "Donor D-0175", Content = new TextBlock { Text = "Panel" } });
-                using (var host = Hosted.Create(gallery, 800, 900))
+
+                // 2.2: the resting card shadow and its hover shadow (a lifted Section, a Card surface), the primary button's ruby glow and a toast.
+                var lifted = new Section { Header = "Stock by group", Content = new TextBlock { Text = "Card" } };
+                Lift.SetOnHover(lifted, true);
+                gallery.Children.Add(lifted);
+                gallery.Children.Add(new ElevatedSurface { Level = ElevationLevel.Card, Content = new TextBlock { Text = "Card surface" } });
+                var primary = new Button { Content = "Record donation" };
+                primary.SetResourceReference(FrameworkElement.StyleProperty, "Button.Primary");
+                gallery.Children.Add(primary);
+                gallery.Children.Add(new ToastView { DataContext = new { Message = "Donor saved", ActionLabel = "View", HasAction = true } });
+                using (var host = Hosted.Create(gallery, 800, 1300))
                 {
                     host.Settle(300);
+                    Lift.Raise(lifted); // the hover shadow is shown while lifted
+                    host.Settle(50);
                     found.AddRange(EffectsOnText(host.Element).Select(e => "components: " + e));
                 }
             }

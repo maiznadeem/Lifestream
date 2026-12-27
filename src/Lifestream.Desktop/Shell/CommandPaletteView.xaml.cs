@@ -4,7 +4,6 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Input;
-using System.Windows.Media.Animation;
 using System.Windows.Threading;
 using Lifestream.Client.Shell;
 using Lifestream.Desktop.Theme;
@@ -13,16 +12,20 @@ namespace Lifestream.Desktop.Shell;
 
 /// <summary>
 /// The command palette (Ctrl+K): a 640 DIP flyout under the title bar with a query field and grouped results. Up and Down move through the results
-/// (the field keeps focus), Enter runs the selected one, Esc or a click outside closes it and focus goes back where it was. It opens with a 180 ms
-/// fade and scale from 98 % (none when Windows animations are off).
+/// (the field keeps focus), Enter runs the selected one, Esc or a click outside closes it and focus goes back where it was. It opens with the scrim
+/// fading in and the palette fading and scaling up from <c>Motion.DialogScaleFrom</c> (<c>Motion.Standard</c>, <c>Ease.Emphasized</c>), and closes with a
+/// quick fade (<c>Motion.Fast</c>). Focus moves at once both ways: the field takes it as the palette opens, and it goes back as soon as it closes, while the
+/// fade still runs (the closing palette no longer takes the pointer and is not <see cref="IsOpen"/>). None of it when Windows animations are off.
 /// </summary>
 public partial class CommandPaletteView : UserControl
 {
     /// <summary>The height of the fade over the bottom of the results while more rows are below (<c>MoreBelow</c> in the list's template).</summary>
     internal const double FadeHeight = 28;
 
+    private readonly ShellMotion _motion = new();
     private CommandPaletteViewModel? _model;
     private IInputElement? _returnFocus;
+    private bool _closing;
 
     public CommandPaletteView()
     {
@@ -30,8 +33,8 @@ public partial class CommandPaletteView : UserControl
         DataContextChanged += OnDataContextChanged;
     }
 
-    /// <summary>True while the palette is shown.</summary>
-    public bool IsOpen => Visibility == Visibility.Visible;
+    /// <summary>True while the palette is shown (not while its closing fade runs).</summary>
+    public bool IsOpen => Visibility == Visibility.Visible && !_closing;
 
     private void OnDataContextChanged(object sender, DependencyPropertyChangedEventArgs e)
     {
@@ -116,15 +119,23 @@ public partial class CommandPaletteView : UserControl
 
     private void Show()
     {
-        _returnFocus = Keyboard.FocusedElement;
+        if (!_closing)
+        {
+            _returnFocus = Keyboard.FocusedElement; // reopened while closing: focus still goes back where it was before the first opening
+        }
+
+        _closing = false;
+        IsHitTestVisible = true;
         Visibility = Visibility.Visible;
         Hint.Visibility = Visibility.Visible;
         var duration = MotionSettings.Standard;
+        var ease = ShellMotion.Ease("Ease.Emphasized");
+        var from = ThemeTokens.Space("Motion.DialogScaleFrom");
         Surface.RenderTransformOrigin = new Point(0.5, 0);
-        Surface.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, duration));
-        var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
-        OpenScale.BeginAnimation(System.Windows.Media.ScaleTransform.ScaleXProperty, new DoubleAnimation(0.98, 1, duration) { EasingFunction = ease });
-        OpenScale.BeginAnimation(System.Windows.Media.ScaleTransform.ScaleYProperty, new DoubleAnimation(0.98, 1, duration) { EasingFunction = ease });
+        _motion.To(Scrim, OpacityProperty, 1, duration, from: Scrim.Opacity);
+        _motion.To(Surface, OpacityProperty, 1, duration, ease, from: _motion.IsRunning(Surface, OpacityProperty) ? Surface.Opacity : 0);
+        _motion.To(OpenScale, System.Windows.Media.ScaleTransform.ScaleXProperty, 1, duration, ease, from: from);
+        _motion.To(OpenScale, System.Windows.Media.ScaleTransform.ScaleYProperty, 1, duration, ease, from: from);
         _ = Dispatcher.BeginInvoke(DispatcherPriority.Input, () =>
         {
             QueryBox.Focus();
@@ -134,13 +145,48 @@ public partial class CommandPaletteView : UserControl
 
     private void Hide()
     {
-        Visibility = Visibility.Collapsed;
+        var hadFocus = IsKeyboardFocusWithin;
+        var duration = MotionSettings.Fast;
+        if (duration.TimeSpan > TimeSpan.Zero && IsLoaded)
+        {
+            _closing = true;
+            IsHitTestVisible = false;
+            _motion.To(Scrim, OpacityProperty, 0, duration);
+            _motion.To(Surface, OpacityProperty, 0, duration, ShellMotion.Ease("Ease.Accelerate"), done: () =>
+            {
+                if (_closing)
+                {
+                    Collapse();
+                }
+            });
+        }
+        else
+        {
+            Collapse();
+        }
+
         if (_returnFocus is UIElement { IsVisible: true } element)
         {
             element.Focus();
         }
+        else if (hadFocus)
+        {
+            Keyboard.ClearFocus(); // never leave the keyboard in a palette that is going away
+        }
 
         _returnFocus = null;
+    }
+
+    /// <summary>Takes the palette away and leaves it at rest (scrim clear, surface whole, scale 1) for the next opening.</summary>
+    private void Collapse()
+    {
+        _closing = false;
+        IsHitTestVisible = true;
+        Visibility = Visibility.Collapsed;
+        _motion.To(Scrim, OpacityProperty, 0, new Duration(TimeSpan.Zero));
+        _motion.To(Surface, OpacityProperty, 1, new Duration(TimeSpan.Zero));
+        _motion.To(OpenScale, System.Windows.Media.ScaleTransform.ScaleXProperty, 1, new Duration(TimeSpan.Zero));
+        _motion.To(OpenScale, System.Windows.Media.ScaleTransform.ScaleYProperty, 1, new Duration(TimeSpan.Zero));
     }
 
     private void OnQueryChanged(object sender, TextChangedEventArgs e) => Hint.Visibility = QueryBox.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;

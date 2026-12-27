@@ -29,7 +29,7 @@ public enum BadgeKind
     Info,
 }
 
-/// <summary>How high a surface floats, which sets its shadow: flyouts and toasts, dialogs and the palette, or a side panel.</summary>
+/// <summary>How high a surface floats, which sets its shadow: flyouts and toasts, dialogs and the palette, a side panel, or a resting card.</summary>
 public enum ElevationLevel
 {
     /// <summary>Menus, flyouts and toasts: blur 16, offset 8, 14 %.</summary>
@@ -40,11 +40,44 @@ public enum ElevationLevel
 
     /// <summary>A side panel: blur 24, no offset, 10 %.</summary>
     Panel,
+
+    /// <summary>A resting card on the page (2.2): the faint ambient card shadow (<c>Elevation.Card.*</c> in <c>Color.CardShadow</c>), and the parts that
+    /// <see cref="Lift"/> uses, so <c>controls:Lift.OnHover="True"</c> raises it and deepens the shadow to <c>Elevation.CardHover.*</c>.</summary>
+    Card,
 }
 
 /// <summary>Shared helpers of the components in this file.</summary>
 internal static class ComponentHelpers
 {
+    /// <summary>A theme easing (<c>Ease.Decelerate</c>, <c>Ease.Accelerate</c>, <c>Ease.Emphasized</c>, <c>Ease.Pop</c>).</summary>
+    internal static IEasingFunction? Ease(string key) => ThemeLoader.Resources[key] as IEasingFunction;
+
+    /// <summary>
+    /// The 2.2 dialog entrance: <paramref name="host"/> fades in and <paramref name="scale"/> grows from <c>Motion.DialogScaleFrom</c> (0.96) to 1 over
+    /// <c>Motion.Emphasized</c> with <c>Ease.Emphasized</c>. The animations stop on the base values (opacity 1, scale 1), so the dialog rests crisp.
+    /// Returns the animations it started; none with animations off (then any old ones are removed).
+    /// </summary>
+    internal static IReadOnlyList<AnimationTimeline> GrowIn(UIElement host, ScaleTransform scale)
+    {
+        if (!MotionSettings.AnimationsEnabled)
+        {
+            host.BeginAnimation(UIElement.OpacityProperty, null);
+            scale.BeginAnimation(ScaleTransform.ScaleXProperty, null);
+            scale.BeginAnimation(ScaleTransform.ScaleYProperty, null);
+            return [];
+        }
+
+        var from = ThemeTokens.Space("Motion.DialogScaleFrom");
+        var ease = Ease("Ease.Emphasized");
+        var fade = new DoubleAnimation(0, 1, MotionSettings.Emphasized) { EasingFunction = ease, FillBehavior = FillBehavior.Stop };
+        var growX = new DoubleAnimation(from, 1, MotionSettings.Emphasized) { EasingFunction = ease, FillBehavior = FillBehavior.Stop };
+        var growY = new DoubleAnimation(from, 1, MotionSettings.Emphasized) { EasingFunction = ease, FillBehavior = FillBehavior.Stop };
+        host.BeginAnimation(UIElement.OpacityProperty, fade);
+        scale.BeginAnimation(ScaleTransform.ScaleXProperty, growX);
+        scale.BeginAnimation(ScaleTransform.ScaleYProperty, growY);
+        return [fade, growX, growY];
+    }
+
     /// <summary>Runs <paramref name="command"/> when it can run, or <paramref name="fallback"/> when there is no command.</summary>
     internal static void RunClose(ICommand? command, Action fallback)
     {
@@ -102,7 +135,14 @@ public sealed class Section : ContentControl
     public static readonly DependencyProperty HeaderActionsProperty =
         DependencyProperty.Register(nameof(HeaderActions), typeof(object), typeof(Section), new FrameworkPropertyMetadata(null));
 
+    /// <summary>False when a wrapper draws the card shadow itself (the dashboard's <c>DashboardCard</c>), so the panel never gets two.</summary>
+    public static readonly DependencyProperty HasShadowProperty =
+        DependencyProperty.Register(nameof(HasShadow), typeof(bool), typeof(Section), new FrameworkPropertyMetadata(true));
+
     private FrameworkElement? _clipHost;
+
+    /// <summary>Whether the section draws its resting card shadow (default true).</summary>
+    public bool HasShadow { get => (bool)GetValue(HasShadowProperty); set => SetValue(HasShadowProperty, value); }
 
     /// <summary>The heading text.</summary>
     public string Header { get => (string)GetValue(HeaderProperty); set => SetValue(HeaderProperty, value); }
@@ -420,7 +460,7 @@ public sealed class ElevatedSurface : ContentControl
 
 /// <summary>
 /// The right-hand detail sheet: Layer with a 1 px Stroke on its left edge, an overline, header actions and a close button in a header row, and a soft shadow
-/// to the left. It slides in 24 px and fades over 200 ms (decelerating) and out over 150 ms (accelerating), and just appears and disappears when Windows
+/// to the left. It slides in 40 px (<c>Motion.SlideDistance</c>) and fades over 200 ms with <c>Ease.Emphasized</c>, and out over 150 ms with <c>Ease.Accelerate</c>, and just appears and disappears when Windows
 /// animation effects are off. Esc and the close button run <see cref="CloseCommand"/>, or set <see cref="IsOpen"/> to false when there is none. It never
 /// takes focus by itself. Collapsed while closed.
 /// </summary>
@@ -545,10 +585,11 @@ public sealed class SidePanel : ContentControl
             Visibility = Visibility.Visible;
             if (animate)
             {
+                // FillBehavior Stop: the base values are offset 0 and opacity 1, so once it is in, the panel rests on whole pixels with no animation held.
                 var duration = MotionSettings.PanelOpen;
-                var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
-                slide!.BeginAnimation(TranslateTransform.XProperty, new DoubleAnimation(ThemeTokens.Space("Motion.SlideDistance"), 0, duration) { EasingFunction = ease });
-                host!.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, duration) { EasingFunction = ease });
+                var ease = ComponentHelpers.Ease("Ease.Emphasized");
+                slide!.BeginAnimation(TranslateTransform.XProperty, new DoubleAnimation(ThemeTokens.Space("Motion.SlideDistance"), 0, duration) { EasingFunction = ease, FillBehavior = FillBehavior.Stop });
+                host!.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, duration) { EasingFunction = ease, FillBehavior = FillBehavior.Stop });
             }
             else
             {
@@ -566,7 +607,7 @@ public sealed class SidePanel : ContentControl
         }
 
         var closeDuration = MotionSettings.PanelClose;
-        var accelerate = new CubicEase { EasingMode = EasingMode.EaseIn };
+        var accelerate = ComponentHelpers.Ease("Ease.Accelerate");
         slide!.BeginAnimation(TranslateTransform.XProperty, new DoubleAnimation(0, ThemeTokens.Space("Motion.SlideDistance"), closeDuration) { EasingFunction = accelerate });
         var fade = new DoubleAnimation(1, 0, closeDuration) { EasingFunction = accelerate };
         fade.Completed += (_, _) =>
@@ -622,8 +663,8 @@ public sealed class DialogSurface : ContentControl
 }
 
 /// <summary>
-/// A full-size modal layer: a scrim (a click on it runs <see cref="CloseCommand"/>), the content centred, a fade and a scale from 0.98 to 1 over 180 ms on
-/// opening, Esc to close, and Tab that cycles inside the content. Focus moves into the content when it opens and returns to where it was when it closes.
+/// A full-size modal layer: a scrim (a click on it runs <see cref="CloseCommand"/>) that fades in, the content centred, fading and growing from 0.96 to 1
+/// over 260 ms (<c>Ease.Emphasized</c>) on opening, Esc to close, and Tab that cycles inside the content. Focus moves into the content when it opens and returns to where it was when it closes.
 /// Collapsed while closed. Place it as the last child of the window's root grid so it covers everything.
 /// </summary>
 /// <example>
@@ -711,6 +752,31 @@ public sealed class ModalOverlay : ContentControl
 
     private void Close() => ComponentHelpers.RunClose(CloseCommand, () => IsOpen = false);
 
+    /// <summary>
+    /// The 2.2 entrance: the scrim fades in (<c>Motion.Standard</c>, <c>Ease.Decelerate</c>) while the dialog fades and grows from <c>Motion.DialogScaleFrom</c>
+    /// (0.96) to 1 over <c>Motion.Emphasized</c> with <c>Ease.Emphasized</c>. Every animation stops on its base value (opacity 1, scale 1), so the open dialog
+    /// rests at exactly scale 1 and its text is crisp. Returns the animations it started (none with animations off). Tests call it.
+    /// </summary>
+    internal IReadOnlyList<AnimationTimeline> PlayEntrance()
+    {
+        _root?.BeginAnimation(OpacityProperty, null);
+        if (_scrim is not { } scrim || _host is not { } host || _scale is not { } scale)
+        {
+            return [];
+        }
+
+        var grow = ComponentHelpers.GrowIn(host, scale);
+        if (grow.Count == 0)
+        {
+            scrim.BeginAnimation(OpacityProperty, null);
+            return [];
+        }
+
+        var scrimFade = new DoubleAnimation(0, 1, MotionSettings.Standard) { EasingFunction = ComponentHelpers.Ease("Ease.Decelerate"), FillBehavior = FillBehavior.Stop };
+        scrim.BeginAnimation(OpacityProperty, scrimFade);
+        return [scrimFade, .. grow];
+    }
+
     private void OnIsOpenChanged(bool isOpen)
     {
         if (!isOpen)
@@ -730,21 +796,7 @@ public sealed class ModalOverlay : ContentControl
         var root = _root;
         var host = _host;
         var scale = _scale;
-        if (root is not null && scale is not null && MotionSettings.AnimationsEnabled)
-        {
-            var duration = MotionSettings.Standard;
-            var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
-            var from = ThemeTokens.Space("Motion.DialogScaleFrom");
-            root.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, duration) { EasingFunction = ease });
-            scale.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(from, 1, duration) { EasingFunction = ease });
-            scale.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(from, 1, duration) { EasingFunction = ease });
-        }
-        else
-        {
-            root?.BeginAnimation(OpacityProperty, null);
-            scale?.BeginAnimation(ScaleTransform.ScaleXProperty, null);
-            scale?.BeginAnimation(ScaleTransform.ScaleYProperty, null);
-        }
+        PlayEntrance();
 
         if (host is not null)
         {
