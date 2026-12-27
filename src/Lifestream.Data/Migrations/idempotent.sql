@@ -544,7 +544,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261118212125_InitialSchema', N'11.0.0');
+    VALUES (N'20261118212125_InitialSchema', N'11.0.1');
 END;
 
 COMMIT;
@@ -733,7 +733,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261118220716_HardenHashCheckAndListIndexes', N'11.0.0');
+    VALUES (N'20261118220716_HardenHashCheckAndListIndexes', N'11.0.1');
 END;
 
 COMMIT;
@@ -1218,7 +1218,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261118234152_ListIndexesAndMedicalHold', N'11.0.0');
+    VALUES (N'20261118234152_ListIndexesAndMedicalHold', N'11.0.1');
 END;
 
 COMMIT;
@@ -1239,7 +1239,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261119120000_StaffMustChangePassword', N'11.0.0');
+    VALUES (N'20261119120000_StaffMustChangePassword', N'11.0.1');
 END;
 
 COMMIT;
@@ -1291,7 +1291,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261119130000_TombstonesAndStaffCreatedAt', N'11.0.0');
+    VALUES (N'20261119130000_TombstonesAndStaffCreatedAt', N'11.0.1');
 END;
 
 COMMIT;
@@ -1320,7 +1320,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261119140000_WriteIssueFifoAndDemoIndexes', N'11.0.0');
+    VALUES (N'20261119140000_WriteIssueFifoAndDemoIndexes', N'11.0.1');
 END;
 
 COMMIT;
@@ -1496,7 +1496,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261119150000_StaffCredentialAndSecurityState', N'11.0.0');
+    VALUES (N'20261119150000_StaffCredentialAndSecurityState', N'11.0.1');
 END;
 
 COMMIT;
@@ -1725,7 +1725,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261120204230_ReceiptParty', N'11.0.0');
+    VALUES (N'20261120204230_ReceiptParty', N'11.0.1');
 END;
 
 COMMIT;
