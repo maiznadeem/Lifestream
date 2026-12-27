@@ -139,6 +139,9 @@
   <QuinticEase x:Key="Ease.Emphasized" EasingMode="EaseOut" />
   <!-- A small overshoot for things that pop in (a badge count, the selected sidebar bar) -->
   <BackEase x:Key="Ease.Pop" EasingMode="EaseOut" Amplitude="0.35" />
+  <!-- Shell: a sidebar item's icon moves 2 DIP right under the pointer; the bell's dot grows to 1.6 and back once when the count goes up -->
+  <sys:Double x:Key="Motion.NavNudge">2</sys:Double>
+  <sys:Double x:Key="Motion.PulseScale">1.6</sys:Double>
 
   <!-- Sizes (DIP): controls 34 (compact 28), table rows 44 (compact 34), table header 38, title bar 44 (40 in a compact window),
        caption buttons 46 wide, the sidebar 236 (52 as a rail), the side panel 420 (352 compact), the command palette 640. -->

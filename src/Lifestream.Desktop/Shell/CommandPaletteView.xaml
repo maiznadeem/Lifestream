@@ -15,8 +15,9 @@
     <services:HasTextToVisibilityConverter x:Key="HasTextConverter" />
     <shell:ShortcutKeysConverter x:Key="KeysConverter" />
   </UserControl.Resources>
-  <!-- A transparent layer over the window: a click outside the palette closes it. -->
+  <!-- A layer over the window: a click outside the palette closes it. The scrim under the palette fades in with it (decoration: no hit test, no automation). -->
   <Grid x:Name="Layer" Background="Transparent" MouseDown="OnLayerMouseDown">
+    <Rectangle x:Name="Scrim" Fill="{DynamicResource Brush.Scrim}" Opacity="0" IsHitTestVisible="False" CacheMode="BitmapCache" />
     <!-- Edged in Stroke2 (not Stroke): over the dark page the shadow barely shows, and the edge is what sets the palette apart (design-qa-2 N16) -->
     <controls:ElevatedSurface x:Name="Surface" Level="Dialog" CornerRadius="{DynamicResource Radius.Panel}" Width="{DynamicResource Width.Palette}" Padding="0" BorderBrush="{DynamicResource Brush.Stroke2}"
                               HorizontalAlignment="Center" VerticalAlignment="Top" Margin="{DynamicResource Inset.L16T52R16B16}" MouseDown="OnSurfaceMouseDown"

@@ -287,7 +287,7 @@ Windows "Animation effects" setting.
 |---|---|---|
 | `Motion.Fast` | 100 | Hover and press colour changes, toggle knob, focus bar fade. Focus ring itself is instant. |
 | `Motion.Page` | 120 | Scrollbar widen and track fade. (Meant for the page cross-fade too; the shell does not cross-fade pages yet.) |
-| `Motion.Standard` | 180 | Dialog and palette: fade plus scale from 0.98 (`Motion.DialogScaleFrom`) |
+| `Motion.Standard` | 180 | Dialog and palette: fade plus scale from 0.96 (`Motion.DialogScaleFrom`); the sidebar's selection bar popping in; the bell's pulse |
 | `Motion.PanelOpen` | 200 | Side panel in: slide 24 px (`Motion.SlideDistance`) plus fade, decelerate |
 | `Motion.PanelClose` | 150 | Side panel out, accelerate |
 | `Motion.Shimmer` | 1400 | Skeleton shimmer, indeterminate progress bar |
@@ -1116,9 +1116,14 @@ edges and `Radius.ContentCorner` at its top-left.
 | Inventory | Receipts | `Receipt` | none |
 | Administration | Staff | `Staff` | none; shown only to administrators and the demo account (`Audience.AdminOrDemo`), hidden for others rather than showing Access denied |
 
-- Items are `RadioButton`s with style `NavItem` (36 high, 18 `Icon`, 14 label, count in 12 `Ink3` with tabular figures), or `RailItem` in the rail.
-  The selected item has a `NavActive` fill, a filled icon (`IsFilled`), a SemiBold label and a 3 px `Blood` bar at its left edge (a second place,
-  with tabs, where red is used for selection). Group headers use `NavGroupHeader` (12 `Ink3`); the rail hides them and draws a 24 px `Stroke2` separator between groups.
+- Items are `RadioButton`s with style `NavItem` (36 high, 18 `Icon`, 14 label, the count on a pill at the right), or `RailItem` in the rail (40 x 38).
+  Under the pointer a `CaptionPressed` layer fades in (`Motion.Fast`) and the icon moves `Motion.NavNudge` (2 DIP) right, back to exactly 0 when the
+  pointer leaves. The selected item has a ruby-tinted fill (`BrandSoft`, edged 1 DIP in `BrandSoftStrong`, fading in over `Motion.Fast`), its icon filled
+  (`IsFilled`) in `Accent`, a SemiBold label, and a 3 px `Brand` bar at its left edge that pops in each time the item becomes selected (ScaleY 0 to 1,
+  `Ease.Pop`, `Motion.Standard`; the `CheckStates` group of the template). Group headers use `NavGroupHeader` (12 `Ink3`); the rail hides them and draws
+  a 24 px `Stroke2` separator between groups.
+- The count pill: 18 high, at least 20 wide, `Radius.9`, `CaptionHover` behind 12 `Ink2` tabular figures; `Critical` SemiBold on `CriticalSoft` when the
+  destination needs attention (`HasAlert`). It is hidden when there is no count.
 - A count is `NavItem.Badge`; the screen reader name is "Requests, 6 open" (`AutomationName` with `BadgeNoun`). Counts refresh through
   `ShellViewModel.RefreshCountsAsync` and are quiet on failure. The shell computes them itself, the same on every screen: Appointments counts today's
   pending appointments, Requests the open requests (the Requests page's "Open" tab), Stock turns red when any group is below its minimum. On the rail the
@@ -1128,12 +1133,26 @@ edges and `Radius.ContentCorner` at its top-left.
 - The account button at the foot (avatar, name, "Doctor, morning shift"; `AccountButton` style, accessible name "Account menu") opens a menu: Profile,
   Change password, Theme (Light, Dark, Match Windows), Collapse the sidebar (Ctrl+B), Sign out.
 - **Ctrl+B** toggles `UiPreferences.IsNavCollapsed` (remembered). A Compact window shows the rail regardless.
+- **The drawer** (`ShellView.MoveDrawer`). Closing: the item labels and counts, group headers, the account's name and the wordmark fade out
+  (`Motion.Fast`; they follow the inherited `ShellView.NavTextOpacity`), then the column narrows from 236 to 52 (`Motion.Emphasized`, `Ease.Emphasized`).
+  Opening: the column widens first, then the words fade in. For the whole move the sidebar's content is laid out at its final width (left-aligned,
+  `Nav.Width` pinned), so nothing reflows while the column changes; only the page's edge and the title search slide. The column's width is the one
+  layout property the app animates (`ShellView.NavWidth` drives `NavColumn.Width`). It lands at exactly 236 or 52, `IsRail` matches, and no clock is
+  left on any property. A second Ctrl+B mid-move turns it around from where it is. Instant when animations are off, on the first layout, and whenever
+  the window crosses the Compact breakpoint.
+- **Page entrance** (`ShellView.EnterPage`). When `CurrentPage` changes, the new page (and the shell's plain title, which shares its transform) is held
+  transparent and `Motion.PageRise` (10 DIP) low until it is laid out, then fades in and rises into place over `Motion.PageEnter` (240, `Ease.Emphasized`).
+  No exit animation, and focus and input never wait for it. It lands at opacity 1 and the identity transform exactly. Nothing when animations are off.
 
 ### 6.3 Title bar content (main window)
 
-Logo and "Lifestream" at the left; the search button (`TitleSearch` style, "Search donors, patients and requests", `Width.TitleSearch` 440, opens
-the palette) next; then the bell (`Bell`, a 6 px `Critical` dot while anything needs attention; it opens the notifications flyout, below; its name says
-how many items, "Notifications, 4 items need attention") and the avatar button (opens the account menu); then the caption buttons. In a Compact window the title bar is 40 DIP, the search becomes a
+Logo and the wordmark at the left (one TextBlock `Wordmark`, "Life" in `Ink` and "stream" in `BrandText`, both SemiBold, so its text and name are
+"Lifestream"); the search button (`TitleSearch` style, "Search donors, patients and requests", `Width.TitleSearch` 440, opens
+the palette; `LayerOnMica` with a `Stroke` edge at rest, the full `Layer` and a `Stroke2` edge fading in under the pointer over `Motion.Fast`, a `Brand` edge and
+the focus ring with the keyboard on it) next; then the bell (`Bell`, a 6 px `Critical` dot while anything needs attention; it opens the notifications flyout, below; its name says
+how many items, "Notifications, 4 items need attention") and the avatar button (opens the account menu; the 26 DIP avatar on a 30 DIP `BrandSoft` disc, a 2 DIP ring); then the caption buttons.
+When the number of items that need attention goes up, the bell's dot grows to `Motion.PulseScale` (1.6) and back once (`Motion.Standard` each way,
+`Ease.Decelerate`); it never loops, and does not move when animations are off. In a Compact window the title bar is 40 DIP, the search becomes a
 "Search" icon plus `Ctrl K` key caps button, and the bell and avatar are hidden. Text on Mica uses grayscale rendering.
 
 **Notifications flyout** (`Shell/NotificationsFlyout`, view model `NotificationsViewModel`). The bell opens it under itself, right edges aligned,
@@ -1143,17 +1162,21 @@ action, which closes the flyout and opens the screen on that record or filter. B
 needs attention" with a green check; "Checking what needs attention" while the first answer is on its way; the load's error with Retry (never the empty
 state when a call failed). It loads each time it opens; the dashboard also hands it its list whenever it loads, so the dot is right from the first
 screen. Opening it moves the focus to its first action, Tab stays inside, and Esc, a click outside, the bell again or going to another screen close
-it (focus returns to the bell). It is not shown in a Compact window, where the bell is hidden.
+it (focus returns to the bell). It is not shown in a Compact window, where the bell is hidden. It fades in and drops
+`Motion.MenuDrop` (6 DIP) into place over `Motion.Menu` (160, `Ease.Decelerate`); focus moves into it at once. It closes at once.
 
 ### 6.4 Command palette
 
 `CommandPaletteView` (`Shell/`), bound to `CommandPaletteViewModel`: an `ElevatedSurface` (`Level="Dialog"`) 640 DIP wide, just under the title bar, over a
-transparent layer (a click outside closes it). A 46 DIP query row (18 `Search` icon, 15 px field, a sync icon while searching, an `Esc` key cap), then a
+layer that a click outside closes it with, and the `Scrim`. Opening, the scrim fades in and the palette fades and scales up from `Motion.DialogScaleFrom`
+(0.96, from its top centre) over `Motion.Standard` with `Ease.Emphasized`; the field takes focus at once. Closing is a quick fade (`Motion.Fast`): the
+palette stops being `IsOpen`, stops taking the pointer and gives focus back at once, and is collapsed when the fade ends (at rest again: opacity 1, scale 1). A 46 DIP query row (18 `Search` icon, 15 px field, a sync icon while searching, an `Esc` key cap), then a
 list of grouped results at most 420 high.
 
 - Groups, in order: Recent, Donors, Patients, Requests, Actions, Go to, Settings. With an empty query it shows recent items, then actions and screens.
 - Donors, patients and requests come from the API's record search, debounced 150 ms, at most five of each kind the user may open. Screens, actions
   and settings are filtered locally: every word of the query must appear in the title or subtitle.
+- The highlighted row has the ruby tint (`Selected`) and a 3 DIP `Brand` bar at its left edge; under the pointer a row shows `Hover`.
 - Up and Down move (wrapping), Enter runs the selected row, Esc closes. The result rows show the icon, title, subtitle and the action's shortcut as
   key caps. No match shows "No results for "xyz"" (a polite live region).
 - The list scrolls by pixels. While rows are below the ones it shows, its bottom 28 DIP fade into the surface (`Brush.LayerFade`), so a list taller than
