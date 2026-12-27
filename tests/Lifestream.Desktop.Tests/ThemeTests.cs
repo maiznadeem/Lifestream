@@ -261,7 +261,8 @@ public sealed partial class ThemeTests
     private static List<string> StatusTokens(string theme)
     {
         var keys = Colours(theme).Keys.ToHashSet();
-        return [.. keys.Where(k => keys.Contains(k + "Soft"))];
+        // Brand and Accent have Soft partners too, but they are brand fills and marks, not text colours: ruby text is BrandText (checked below).
+        return [.. keys.Where(k => keys.Contains(k + "Soft") && k is not ("Brand" or "Accent"))];
     }
 
     /// <summary>The 2.0 names the colour files keep for screens not rebuilt yet. Each must be its token's colour, so it needs no pairs of its own.</summary>
@@ -295,6 +296,16 @@ public sealed partial class ThemeTests
         ["Skeleton2"] = "the shimmer on a loading placeholder",
         ["Scrim"] = "the veil behind a dialog",
         ["Shadow"] = "the colour of shadows",
+        ["CardShadow"] = "the colour of a card's ambient shadow",
+        ["PrimaryGlow"] = "the primary button's glow, behind it",
+        ["HeroWave"] = "a translucent stream drifting behind the sign-in hero, no text on it",
+        ["HeroWave2"] = "a fainter stream behind the sign-in hero, no text on it",
+        ["PrimaryEdge"] = "a 1 DIP highlight along the primary button's top edge",
+        ["HeroCardStroke"] = "the hairline edge of the frosted card on the sign-in hero",
+        ["LogoStart"] = "a stop of the logo's gradient (artwork, no text)",
+        ["LogoEnd"] = "a stop of the logo's gradient (artwork, no text)",
+        ["LogoShine"] = "the shine arc on the logo",
+        ["LogoDimple"] = "the dimple of the logo's blood cell",
         ["ChartGrid"] = "the chart's dashed grid lines, behind labelled values",
         ["CaptionHover"] = "ink at 9 %: a hover tint under ink text and icons",
         ["CaptionPressed"] = "ink at 5 %: a pressed tint under ink text and icons",
@@ -366,6 +377,36 @@ public sealed partial class ThemeTests
                 data.Add((theme, chart, "Layer", null, 3.0));
                 data.Add((theme, chart, "Canvas", null, 3.0));
             }
+
+            // The 2.2 brand: ruby text on every text surface and on its own tints, white on every ruby fill and gradient stop, the sign-in
+            // hero's words on each stop of its gradient and on its frosted card, and the brand marks (icons, bars) at 3:1.
+            foreach (var surface in TextSurfaces)
+            {
+                data.Add((theme, "BrandText", surface, null, 4.5));
+                data.Add((theme, "Brand", surface, null, 3.0));
+                data.Add((theme, "Accent", surface, null, 3.0));
+            }
+
+            foreach (var tint in new[] { "BrandSoft", "BrandSoftStrong" })
+            {
+                data.Add((theme, "Ink", tint, null, 4.5));
+                data.Add((theme, "BrandText", tint, null, 4.5));
+            }
+
+            data.Add((theme, "Ink", "AccentSoft", "Layer", 4.5));
+            foreach (var fill in new[] { "Brand", "BrandHover", "BrandPressed", "PrimaryStart", "PrimaryEnd", "PrimaryHoverStart", "PrimaryHoverEnd" })
+            {
+                data.Add((theme, "OnBrand", fill, null, 4.5));
+            }
+
+            foreach (var stop in new[] { "HeroStart", "HeroMid", "HeroEnd" })
+            {
+                data.Add((theme, "OnHero", stop, null, 4.5));
+                data.Add((theme, "OnHero2", stop, null, 4.5));
+                data.Add((theme, "OnHero", "HeroCard", stop, 4.5));
+                data.Add((theme, "OnHero2", "HeroCard", stop, 4.5));
+            }
+
 
             foreach (var stop in MicaStops)
             {

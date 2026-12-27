@@ -1,4 +1,4 @@
-# Lifestream design system, direction A "Ward"
+# Lifestream design system, direction A "Ward" in the 2.2 "Ruby" brand
 
 Lifestream's desktop UI is calm, clinical and native to Windows 11. This document is the contract for building and rebuilding screens. Every key,
 style name, property and number below was read from the code in `src/Lifestream.Desktop` and `src/Lifestream.Client`. Where the code does not do
@@ -58,30 +58,30 @@ Every row is a pair `Color.<name>` and `Brush.<name>` unless the "Brush" column 
 
 | Key | Light | Dark | Use |
 |---|---|---|---|
-| `Canvas` | #F1F3F6 | #111418 | Page background (under Mica, and the solid fallback on Windows 10) |
-| `Layer` | #FFFFFF | #191D23 | Panels, tables, fields, side panel, menus, dialogs |
-| `Layer2` | #F7F8FA | #1F242B | Table header, hover fill of a field, disabled fill, meter track |
-| `Stroke` | #E1E5EB | #2A3038 | Panel edges, row separators, quiet dividers |
-| `Stroke2` | #C8CFD9 | #3B434E | Control borders (buttons, fields, checkbox ring), the dashed empty state |
-| `StrokeStrong` | #767D86 | #8B9199 | The bottom edge of a text field, the off toggle border |
-| `Ink` | #121820 | #EDF0F4 | Primary text |
-| `Ink2` | #47515F | #AEB7C3 | Secondary text, labels, icons in lists |
-| `Ink3` | #616D7C | #8A95A3 | Muted text: hints, counts, placeholders, disabled text |
-| `Hover` | #F2F4F7 | #1E232A | Row, menu item and button hover |
-| `Selected` | #EAF0F7 | #202832 | Selected row, pressed fill, selected menu item |
-| `SelectedBar` | #1B2533 | #E8ECF1 | The 3 px bar inside the left edge of a selected row |
-| `Primary` | #1B2533 | #E8ECF1 | The one filled button, selection text background, checked controls |
-| `PrimaryHover` | #2B3749 | #FFFFFF | Primary hover |
-| `PrimaryPressed` | #0D131B | #C7CED8 | Primary pressed |
-| `OnPrimary` | #FFFFFF | #121820 | Text and glyphs on `Primary` |
-| `OnPrimaryPressed` | #CCFFFFFF | #CC121820 | Text on a pressed primary button (80 %) |
-| `Focus` | #1B2533 | #E8ECF1 | The 2 px keyboard focus ring |
-| `Blood` | #B4162E | #F2596E | Blood group tags, logo, donor avatar text, tab bar |
-| `BloodSoft` | #FBE8EB | #3A1A21 | Blood group tag fill, donor avatar fill |
-| `Critical` | #B4162E | #F2596E | Errors, low stock, danger button text, bell dot |
-| `CriticalSoft` | #FBE8EB | #3A1A21 | Critical badge fill, danger hover |
-| `CriticalStroke` | #BF7C8C | #8D4D5C | Danger button edge |
-| `CriticalPressed` | #F2D5D9 | #33131A | Danger button pressed fill |
+| `Canvas` | #F6F4F5 | #141013 | Page background (under Mica, and the solid fallback on Windows 10) |
+| `Layer` | #FFFFFF | #1D181C | Panels, tables, fields, side panel, menus, dialogs |
+| `Layer2` | #FAF8F9 | #241E23 | Table header, hover fill of a field, disabled fill, meter track |
+| `Stroke` | #ECE7E9 | #33292F | Panel edges, row separators, quiet dividers |
+| `Stroke2` | #D6CDD1 | #463B42 | Control borders (buttons, fields, checkbox ring), the dashed empty state |
+| `StrokeStrong` | #7D7377 | #94888E | The bottom edge of a text field, the off toggle border |
+| `Ink` | #1A1216 | #F3EEF0 | Primary text |
+| `Ink2` | #4F454A | #C2B6BC | Secondary text, labels, icons in lists |
+| `Ink3` | #6B6166 | #9A8D94 | Muted text: hints, counts, placeholders, disabled text |
+| `Hover` | #F6F2F4 | #272026 | Row, menu item and button hover |
+| `Selected` | #FCEEF1 | #3A1E29 | Selected row, pressed fill, selected menu item |
+| `SelectedBar` | #C41A3B | #FF6B85 | The 3 px bar inside the left edge of a selected row |
+| `Primary` | #C41A3B | #D42A50 | The one filled button, selection text background, checked controls |
+| `PrimaryHover` | #D02145 | #D82C53 | Primary hover |
+| `PrimaryPressed` | #A3132F | #B8173E | Primary pressed |
+| `OnPrimary` | #FFFFFF | #FFFFFF | Text and glyphs on `Primary` |
+| `OnPrimaryPressed` | #E6FFFFFF | #E6FFFFFF | Text on a pressed primary button (80 %) |
+| `Focus` | #1A1216 | #F3EEF0 | The 2 px keyboard focus ring |
+| `Blood` | #B3133A | #F2596E | Blood group tags, logo, donor avatar text, tab bar |
+| `BloodSoft` | #FCEEF1 | #3A1A24 | Blood group tag fill, donor avatar fill |
+| `Critical` | #C42B1C | #FF7262 | Errors, low stock, danger button text, bell dot |
+| `CriticalSoft` | #FDECEA | #3A1A17 | Critical badge fill, danger hover |
+| `CriticalStroke` | #C9776C | #8D4D46 | Danger button edge |
+| `CriticalPressed` | #FBE3E0 | #33130F | Danger button pressed fill |
 | `Success` | #0F6E45 | #52C58E | Done, eligible, completed |
 | `SuccessSoft` | #E2F3EA | #14302A | Success badge fill |
 | `SuccessStroke` | #A2C1B9 | #264A3E | Success edge |
@@ -92,25 +92,61 @@ Every row is a pair `Color.<name>` and `Brush.<name>` unless the "Brush" column 
 | `OnBlood` | #FFFFFF | #FFFFFF | The wave drawn on the logo drop |
 | `CloseHover` | #C42B1C | #C42B1C | The close caption button, the taskbar badge disc |
 | `OnCloseHover` | #FFFFFF | #FFFFFF | Glyph on the close button, number on the taskbar badge |
-| `CaptionHover` | #17121820 | #17EDF0F4 | Ink at 9 %: caption button hover, quiet tints over Mica |
-| `CaptionPressed` | #0D121820 | #0DEDF0F4 | Ink at 5 %: caption button pressed |
-| `Well` | #0F121820 | #0FEDF0F4 | Ink at 6 %: segmented control well, progress track, scrollbar track |
-| `LayerOnMica` | #BFFFFFFF | #BF191D23 | Layer at 75 %: the title-bar search field |
-| `NavActive` | #CCFFFFFF | #CC191D23 | Layer at 80 %: the active sidebar item |
-| `Skeleton1` | #ECEFF3 | #20252C | Skeleton bar |
-| `Skeleton2` | #F7F8FA | #2A3039 | Skeleton shimmer highlight |
-| `Scrim` | #66121820 | #99000000 | Behind dialogs |
-| `Chart1` | #B4162E | #F2596E | Chart series 1 (donated). Also `Brush.Chart1`. |
+| `CaptionHover` | #171A1216 | #17F3EEF0 | Ink at 9 %: caption button hover, quiet tints over Mica |
+| `CaptionPressed` | #0D1A1216 | #0DF3EEF0 | Ink at 5 %: caption button pressed |
+| `Well` | #0F1A1216 | #0FF3EEF0 | Ink at 6 %: segmented control well, progress track, scrollbar track |
+| `LayerOnMica` | #BFFFFFFF | #BF1D181C | Layer at 75 %: the title-bar search field |
+| `NavActive` | #E6FFFFFF | #CC2A2228 | Layer at 80 %: the active sidebar item |
+| `Skeleton1` | #F0ECEE | #251F24 | Skeleton bar |
+| `Skeleton2` | #FAF8F9 | #2F282E | Skeleton shimmer highlight |
+| `Scrim` | #661A1216 | #99000000 | Behind dialogs |
+| `Chart1` | #C41A3B | #FF6B85 | Chart series 1 (donated). Also `Brush.Chart1`. |
 | `Chart2` | #1D5BB8 | #82B2F5 | Chart series 2 (issued). Also `Brush.Chart2`. |
+
+**Brand "Ruby" (2.2).** The filled primary button, the logo, the sign-in hero and the brand accents. `Brand` and `Primary` are the same colour.
+Gradients: `Brush.PrimaryFill` and `Brush.PrimaryFillHover` (top to bottom), `Brush.LogoFill` (radial, from 0.4,0.35), `Brush.Hero` (top left to
+bottom right). White text is at least 4.5:1 on every `Primary*` and `Hero*` stop. High contrast maps every brand fill and the logo to `Highlight`,
+`OnBrand` to `HighlightText`, and the hero's words to `WindowText` (the hero itself becomes `Window`).
+
+| Key | Light | Dark | Use |
+|---|---|---|---|
+| `Brand` | #C41A3B | #D42A50 | The brand ruby: equal to `Primary`. Brand marks, bars and accents |
+| `BrandHover` | #D02145 | #D82C53 | Brand hover |
+| `BrandPressed` | #A3132F | #B8173E | Brand pressed |
+| `BrandText` | #B3133A | #FF7A93 | Ruby text (the wordmark's "stream", emphasis), 4.5:1 on every text surface |
+| `BrandSoft` | #FCEEF1 | #3A1E29 | A ruby tint: equal to `Selected`; brand-tinted fills under ink |
+| `BrandSoftStrong` | #F8DDE3 | #4A2333 | A stronger ruby tint (pressed on a tint) |
+| `OnBrand` | #FFFFFF | #FFFFFF | Text and glyphs on a ruby fill |
+| `PrimaryStart` | #CF2146 | #D82C53 | Top stop of `Brush.PrimaryFill` |
+| `PrimaryEnd` | #B8173E | #BE1C43 | Bottom stop of `Brush.PrimaryFill` |
+| `PrimaryHoverStart` | #D9284F | #D82C53 | Top stop of `Brush.PrimaryFillHover` |
+| `PrimaryHoverEnd` | #C41A3B | #C42248 | Bottom stop of `Brush.PrimaryFillHover` |
+| `PrimaryGlow` | #59C41A3B | #66D42A50 | Colour of the primary button's glow (Color only) |
+| `PrimaryEdge` | #33FFFFFF | #29FFFFFF | The 1 DIP highlight along the primary button's top edge |
+| `LogoStart` | #EE3D5A | #FF5470 | Centre stop of `Brush.LogoFill` (radial) |
+| `LogoEnd` | #A3132F | #B8173E | Rim stop of `Brush.LogoFill` |
+| `LogoShine` | #73FFFFFF | #66FFFFFF | The shine arc on the logo |
+| `HeroStart` | #B01434 | #A3132F | First stop of `Brush.Hero` (sign-in brand panel) |
+| `HeroMid` | #7E0F2F | #5C0B24 | Middle stop of `Brush.Hero` |
+| `HeroEnd` | #2B0A1B | #1A0710 | Last stop of `Brush.Hero` |
+| `OnHero` | #FFFFFF | #FFFFFF | Text on the hero |
+| `OnHero2` | #EBFFFFFF | #EBFFFFFF | Secondary text on the hero (92 %) |
+| `HeroWave` | #24FFFFFF | #1FFFFFFF | A drifting stream on the hero |
+| `HeroWave2` | #14FFFFFF | #10FFFFFF | A fainter stream on the hero |
+| `HeroCard` | #1AFFFFFF | #14FFFFFF | The frosted card on the hero |
+| `HeroCardStroke` | #33FFFFFF | #29FFFFFF | The frosted card's edge |
+| `CardShadow` | #2A0A14 | #000000 | Colour of a card's ambient shadow (Color only) |
+| `Accent` | #C41A3B | #FF6B85 | The selected sidebar icon, brand accents (3:1 as a mark) |
+| `AccentSoft` | #14C41A3B | #1FFF6B85 | A faint accent wash |
 
 Colours that exist only as `Color.*` (read them in code with `ThemeService.ColorOf`, there is no brush):
 
 | Key | Light | Dark | Use |
 |---|---|---|---|
-| `Color.Shadow` | #0F1720 | #000000 | Colour of every shadow |
-| `Color.ChartGrid` | #E1E5EB | #2A3038 | Chart grid lines |
-| `Color.ChartText` | #616D7C | #8A95A3 | Chart axis text |
-| `Color.MicaStart`, `MicaMid`, `MicaEnd` | #EEF1F6, #F3F1F3, #EFF2F5 | #13171C, #17141A, #12161B | Stops of the Mica fallback gradient |
+| `Color.Shadow` | #2A0A14 | #000000 | Colour of every shadow |
+| `Color.ChartGrid` | #ECE7E9 | #33292F | Chart grid lines |
+| `Color.ChartText` | #6B6166 | #9A8D94 | Chart axis text |
+| `Color.MicaStart`, `MicaMid`, `MicaEnd` | #F8EEF1, #F5F2F5, #EFF1F6 | #1C1217, #17121A, #121318 | Stops of the Mica fallback gradient |
 
 Brushes that are not plain colours: `Brush.Mica` (a gradient of the three Mica stops; transparent in a window where real Mica is active),
 `Brush.WarningHatch` (a 6 x 6 diagonal stripe tile in `Warning`, for the expiring share of a stock meter), `Brush.LayerFade` (top to bottom from
@@ -414,15 +450,19 @@ the 2.0 screens still use it. Replace it with `controls:Icon` when you rebuild a
 
 ### 4.3 LogoMark
 
-`controls:LogoMark` is the Lifestream mark: a blood drop with a white stream wave, drawn from vector geometry at any size in `Brush.Blood` (the wave is
-`Brush.OnBlood`). Its template is in `Chrome/Chrome.xaml`. It is decoration and is skipped by screen readers; the wordmark next to it is live text.
+`controls:LogoMark` is the Lifestream mark (2.2): a red blood cell drawn from vector geometry at any size (`Theme/Images.xaml`): the cell
+(`Geometry.LogoCell`) in `Brush.LogoFill`, its central dimple (`Geometry.LogoDimple`) in `Brush.LogoDimple`, a shine arc at its upper left
+(`Geometry.LogoShine`, `Brush.LogoShine`) and a white stream arc along its lower right rim (`Geometry.LogoStream`, `Brush.OnBlood` at 90 %). Its
+template is in `Chrome/Chrome.xaml`. It is decoration and is skipped by screen readers; the wordmark next to it is live text. The app icon and the
+Store tiles are the same mark, rendered by `tools/generate-icons.ps1` (16 and 20 px show the cell and dimple only, 24 px adds the stream).
 
 ```xml
 <controls:LogoMark Width="20" Height="20" />   <!-- title bar -->
 <controls:LogoMark Width="34" Height="34" />   <!-- sign-in -->
 ```
 
-Pair it with `TextBlock Text="Lifestream"` (14 SemiBold in the title bar, 20 SemiBold on sign-in).
+The wordmark is one `TextBlock` "Lifestream" in Google Sans Flex SemiBold with two runs: "Life" in `Brush.Ink` and "stream" in `Brush.BrandText`
+(14 in the title bar, 20 on sign-in). Its text and automation name stay "Lifestream".
 
 ## 5. Components
 

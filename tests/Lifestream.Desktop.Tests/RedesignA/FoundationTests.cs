@@ -81,7 +81,7 @@ public sealed class FoundationTests
         Assert.Equal(("#FF4F454A", "#FFC2B6BC"), colours["Ink2"]);
         Assert.Equal(("#FF6B6166", "#FF9A8D94"), colours["Ink3"]); // 2.2 "Ruby": warm neutrals; 5.3:1 or better on the canvas, hovered and selected rows
         Assert.Equal(("#FFC41A3B", "#FFD42A50"), colours["Primary"]);
-        Assert.Equal(("#FFB3133A", "#FFFF6B85"), colours["Blood"]);
+        Assert.Equal(("#FFB3133A", "#FFF2596E"), colours["Blood"]);
         Assert.Equal(("#FFFCEEF1", "#FF3A1A24"), colours["BloodSoft"]);
         Assert.Equal(("#FF0F6E45", "#FF52C58E"), colours["Success"]);
         Assert.Equal(("#FF8F5200", "#FFEBAA4C"), colours["Warning"]);
@@ -142,8 +142,8 @@ public sealed class FoundationTests
             return (a, b, c);
         });
 
-        Assert.Equal(Color.FromRgb(0xF1, 0xF3, 0xF6), light);
-        Assert.Equal(Color.FromRgb(0x11, 0x14, 0x18), dark);
+        Assert.Equal(Color.FromRgb(0xF6, 0xF4, 0xF5), light);
+        Assert.Equal(Color.FromRgb(0x14, 0x10, 0x13), dark);
         Assert.Equal(light, back);
     }
 

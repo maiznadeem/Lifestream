@@ -33,7 +33,7 @@
   <Color x:Key="Color.CriticalSoft">#FDECEA</Color>
   <!-- Danger button edge: critical at 45 % over Stroke2; pressed fill: critical at 18 % over Layer -->
   <Color x:Key="Color.CriticalStroke">#C9776C</Color>
-  <Color x:Key="Color.CriticalPressed">#F8D9D5</Color>
+  <Color x:Key="Color.CriticalPressed">#FBE3E0</Color>
   <Color x:Key="Color.Success">#0F6E45</Color>
   <Color x:Key="Color.SuccessSoft">#E2F3EA</Color>
   <Color x:Key="Color.SuccessStroke">#A2C1B9</Color>
@@ -172,11 +172,11 @@
   <Color x:Key="Color.LogoEnd">#A3132F</Color>
   <Color x:Key="Color.LogoDimple">#807E0E25</Color>
   <Color x:Key="Color.LogoShine">#73FFFFFF</Color>
-  <Color x:Key="Color.HeroStart">#C41A3B</Color>
+  <Color x:Key="Color.HeroStart">#B01434</Color>
   <Color x:Key="Color.HeroMid">#7E0F2F</Color>
   <Color x:Key="Color.HeroEnd">#2B0A1B</Color>
   <Color x:Key="Color.OnHero">#FFFFFF</Color>
-  <Color x:Key="Color.OnHero2">#E0FFFFFF</Color>
+  <Color x:Key="Color.OnHero2">#EBFFFFFF</Color>
   <Color x:Key="Color.HeroWave">#24FFFFFF</Color>
   <Color x:Key="Color.HeroWave2">#14FFFFFF</Color>
   <Color x:Key="Color.HeroCard">#1AFFFFFF</Color>

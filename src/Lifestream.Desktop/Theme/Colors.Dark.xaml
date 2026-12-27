@@ -27,7 +27,7 @@
   <Color x:Key="Color.OnPrimary">#FFFFFF</Color>
   <Color x:Key="Color.OnPrimaryPressed">#E6FFFFFF</Color>
   <Color x:Key="Color.Focus">#F3EEF0</Color>
-  <Color x:Key="Color.Blood">#FF6B85</Color>
+  <Color x:Key="Color.Blood">#F2596E</Color>
   <Color x:Key="Color.BloodSoft">#3A1A24</Color>
   <Color x:Key="Color.Critical">#FF7262</Color>
   <Color x:Key="Color.CriticalSoft">#3A1A17</Color>
@@ -164,8 +164,8 @@
   <Color x:Key="Color.OnBrand">#FFFFFF</Color>
   <Color x:Key="Color.PrimaryStart">#D82C53</Color>
   <Color x:Key="Color.PrimaryEnd">#BE1C43</Color>
-  <Color x:Key="Color.PrimaryHoverStart">#DE3159</Color>
-  <Color x:Key="Color.PrimaryHoverEnd">#C82248</Color>
+  <Color x:Key="Color.PrimaryHoverStart">#D82C53</Color>
+  <Color x:Key="Color.PrimaryHoverEnd">#C42248</Color>
   <Color x:Key="Color.PrimaryGlow">#66D42A50</Color>
   <Color x:Key="Color.PrimaryEdge">#29FFFFFF</Color>
   <Color x:Key="Color.LogoStart">#FF5A72</Color>
@@ -176,7 +176,7 @@
   <Color x:Key="Color.HeroMid">#5C0B24</Color>
   <Color x:Key="Color.HeroEnd">#1A0710</Color>
   <Color x:Key="Color.OnHero">#FFFFFF</Color>
-  <Color x:Key="Color.OnHero2">#D9FFFFFF</Color>
+  <Color x:Key="Color.OnHero2">#EBFFFFFF</Color>
   <Color x:Key="Color.HeroWave">#1FFFFFFF</Color>
   <Color x:Key="Color.HeroWave2">#10FFFFFF</Color>
   <Color x:Key="Color.HeroCard">#14FFFFFF</Color>
