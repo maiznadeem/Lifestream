@@ -23,15 +23,20 @@ references when you touch such code.
 
 - **Calm, clinical, native.** The app sits next to Outlook, Teams and the hospital LIS. It uses Mica where Windows 11 provides it, Windows 11 corner
   radii, and flat surfaces. There is no decoration that does not carry information.
-- **One ink primary per view.** The single filled button of a view is `Button.Primary` (dark ink on light, light ink on dark). Everything else is
+- **One ruby primary per view.** The single filled button of a view is `Button.Primary` (`PrimaryFill` with a soft ruby glow). Everything else is
   `Button.Secondary`, `Button.Subtle` or `Button.Danger`. A screen with two filled buttons is wrong.
 - **Red means blood.** `Blood` and `Critical` (the same colour) appear only on blood group tags, the logo, donor avatars, low-stock and error states,
   and the danger button. Do not use red for emphasis, selection or decoration. (One known exception in the code: the selected sidebar item's bar is
   `Brush.Blood`; see 6.2. The selected tab's bar is `SelectedBar`.)
-- **Flat panels with a 1 px stroke.** A resting panel is `Layer` with a 1 px `Stroke` and `Radius.Panel` (8). No card shadows.
-- **Shadows live on their own layer.** A floating surface (menu, toast, dialog, palette, side panel) draws its shadow with a separate `Border`
-  behind the content. Never put an `Effect` on an element that contains text; it renders the text through a bitmap and loses ClearType. A test
-  enforces this.
+- **Panels with a 1 px stroke and a faint card shadow.** A resting panel (`Section`, `ElevatedSurface Level="Card"`) is `Layer` with a 1 px `Stroke`,
+  `Radius.Panel` (8) and the ambient card shadow (`Elevation.Card`, 2 / 12 / 5 % in the warm `CardShadow`). The stroke still draws the edge; the shadow
+  only lifts the card off the canvas. A card that can be opened may rise 2 DIP on hover (`controls:Lift.OnHover`); a card you only read stays still.
+- **Shadows and glows live on their own layer.** Every shadow and glow (card, menu, toast, dialog, palette, side panel, the primary button's ruby glow)
+  is drawn by a separate `Border` behind the content. Never put an `Effect` on an element that contains text; it renders the text through a bitmap
+  and loses ClearType. A test enforces this.
+- **Motion explains, then gets out of the way.** Things come in from where they belong (menus drop 6 DIP, toasts rise 12, side panels slide 40, dialogs
+  grow from 0.96), decelerating in and accelerating out; hover and press answer in 100 ms. Only opacity and render transforms move, never layout,
+  and every animation ends exactly at rest (offset 0, scale 1), so text is back on whole pixels. With Windows animation effects off nothing moves.
 - **Crisp pixels.** `UseLayoutRounding` and `SnapsToDevicePixels` are on for every window. Borders are `controls:CrispBorder`, which snaps its edge to
   whole device pixels at 100 to 175 % scaling. Radii are whole numbers. Every text, at every size, uses Display text formatting, grayscale
   anti-aliasing and the hinted Google Sans Flex files (section 4.1); no style or view sets its own text rendering.
@@ -265,17 +270,26 @@ All whole numbers so edges stay crisp at every scale.
 
 ### 2.6 Elevation
 
-Resting panels are flat: 1 px `Stroke`, no shadow. Floating surfaces use `controls:ElevatedSurface` or their own template, which draws the shadow on a
-separate `Border` behind the content.
+Resting panels keep their 1 px `Stroke` and add the faint ambient card shadow. Floating surfaces use `controls:ElevatedSurface` or their own template.
+Every shadow is drawn on a separate `Border` behind the content (a layer that holds no text); the ruby glow of `Button.Primary` too.
 
 | Level (`ElevationLevel`) | Blur / offset / opacity | Tokens | Used by |
 |---|---|---|---|
+| `Card` | 12 / 2 / 5 % in `Color.CardShadow`; on hover 24 / 8 / 10 % | `Elevation.Card.*`, `Elevation.CardHover.*` | `Section`, `ElevatedSurface Level="Card"`; the hover shadow only with `controls:Lift.OnHover` |
 | `Flyout` | 16 / 8 / 14 % | `Elevation.Flyout.*` | Menus, combo box popups, tooltips, toasts |
 | `Dialog` | 64 / 32 / 22 % | `Elevation.Dialog.*` | Dialogs, the command palette (over a `Scrim`) |
 | `Panel` | 24 / 0 / 10 %, cast to the left | `Elevation.Panel.*` | The side panel |
 
-`Card` (`Controls/Card.cs`) is the 2.0 stacked-rectangle shadow card. It is still compiled and used by the 2.0 list detail panes. Do not use it in
-new code.
+The primary button's glow: 12 / 4 in `Color.PrimaryGlow` (`Elevation.Glow.*`) at 70 % opacity on a ruby `Border` inside the button face, behind the
+label. It brightens to 100 % on hover, drops to 35 % and shrinks to 92 % when pressed, and is gone when the button is disabled.
+
+**Hover lift.** `controls:Lift.OnHover="True"` raises a card 2 DIP (`Motion.CardLift`) and cross-fades `PART_Shadow` to `PART_ShadowHover` over
+`Motion.Standard` with `Ease.Decelerate`, and settles back the same way. It moves the template part `PART_LiftHost` (so the hit area stays put), or
+the element itself when there is no such part; `Lift.Shadow` and `Lift.HoverShadow` name the shadow layers of an element without those parts. When
+it has settled the transform is exactly 0 (the animation is removed). With animations off the shadows swap and nothing moves.
+
+`Card` (`Controls/Card.cs`, a class, not the elevation level) is the 2.0 stacked-rectangle shadow card. It is still compiled and used by the 2.0 list
+detail panes. Do not use it in new code.
 
 ### 2.7 Motion
 
@@ -285,20 +299,25 @@ Windows "Animation effects" setting.
 
 | `Duration` resource | ms | Use |
 |---|---|---|
-| `Motion.Fast` | 100 | Hover and press colour changes, toggle knob, focus bar fade. Focus ring itself is instant. |
-| `Motion.Page` | 120 | Scrollbar widen and track fade. (Meant for the page cross-fade too; the shell does not cross-fade pages yet.) |
-| `Motion.Standard` | 180 | Dialog and palette: fade plus scale from 0.98 (`Motion.DialogScaleFrom`) |
-| `Motion.PanelOpen` | 200 | Side panel in: slide 24 px (`Motion.SlideDistance`) plus fade, decelerate |
-| `Motion.PanelClose` | 150 | Side panel out, accelerate |
+| `Motion.Fast` | 100 | Hover fades (buttons, fields, menu items, table rows and headers), the press nudge, a focus bar leaving. Focus ring itself is instant. |
+| `Motion.Page` | 120 | Scrollbar widen and track fade. |
+| `Motion.Menu` | 160 | Menus, context menus, combo box lists, tooltips, calendar and record-picker popups: fade plus a 6 DIP drop (`Motion.MenuDrop`), `Ease.Decelerate` |
+| `Motion.Standard` | 180 | Focus bar growing from the centre (`Ease.Emphasized`), check and radio marks popping in from 0.6 (`Ease.Pop`), toggle knob (`Ease.Emphasized`), tab bar and segment easing in, card lift (`Motion.CardLift`, `Ease.Decelerate`), the modal scrim fade, a toast leaving |
+| `Motion.PanelOpen` | 200 | Side panel in: slide 40 DIP (`Motion.SlideDistance`) plus fade, `Ease.Emphasized` |
+| `Motion.PanelClose` | 150 | Side panel out, `Ease.Accelerate` |
+| `Motion.Emphasized` | 260 | Dialogs (`ModalOverlay`, form dialog windows): fade plus scale from 0.96 (`Motion.DialogScaleFrom`), `Ease.Emphasized`; toasts rise 12 DIP (`Motion.ToastRise`) and fade in |
 | `Motion.Shimmer` | 1400 | Skeleton shimmer, indeterminate progress bar |
 | `Motion.SpinnerTurn` | 900 | Busy spinner, one turn |
 | `Motion.ScrollIdle` (ms only) | 1200 | Time before an idle scrollbar fades |
 
-Easing: `Ease.Decelerate` (CubicEase EaseOut) when something opens, `Ease.Accelerate` (EaseIn) when it closes. `Motion.ToastRise` (12) is defined;
-toasts do not animate in yet.
+Easing: `Ease.Decelerate` (CubicEase EaseOut) when something opens or settles, `Ease.Accelerate` (EaseIn) when it closes, `Ease.Emphasized`
+(QuinticEase EaseOut) for the larger entrances and the focus bar, `Ease.Pop` (a small BackEase) for check marks. In code the easings come from the
+theme (`ThemeLoader.Resources["Ease.Emphasized"]`), never `new CubicEase`. Every entrance ends exactly at rest: storyboards stop on their base values
+(`FillBehavior="Stop"`) or the code removes the animation when it completes, so no transform is left at 0.0001 and text stays on whole pixels.
+Only `Opacity` and `RenderTransform` are animated. `PressDepth` (1 DIP) is the press nudge of a button.
 
 When Windows "Animation effects" is off: every `Duration` resource is zero; the spinner runs once and stands still (`SpinnerRepeat` is 1); the
-skeleton is static; `SidePanel` and `ModalOverlay` appear and disappear without animation; overlay scrollbars neither fade nor widen and are shown at
+skeleton is static; `SidePanel`, `ModalOverlay`, form dialogs, toasts and popups appear and disappear without animation; a hover lift does not move; overlay scrollbars neither fade nor widen and are shown at
 rest width while content scrolls. `Motion.ScrollIdle` is not an animation and does not drop to zero. The setting is read when the theme loads, so
 changing it while the app runs needs a restart. No staggered entrances, no load choreography.
 
@@ -490,16 +509,22 @@ Styles in `Controls/Buttons.xaml`. A bare `Button` gets `Button.Secondary`. All 
 
 | Style | Look | Use |
 |---|---|---|
-| `Button.Primary` | Filled `Primary`, `OnPrimary` text | The one main action of a view |
+| `Button.Primary` | `PrimaryFill`, `OnPrimary` text, a 1 DIP `PrimaryEdge` highlight along the top inside edge and a soft ruby glow behind it (2.6); hover cross-fades to `PrimaryFillHover`, pressed is `BrandPressed` | The one main action of a view |
 | `Button.Secondary` (also `Button.Tonal`) | `Layer` fill, 1 px `Stroke2` edge | Every other action |
 | `Button.Subtle` (also `Button.Ghost`) | No fill and no edge until hover | Quiet actions: Columns, View all, Cancel, Copy |
-| `Button.Danger` | `Layer` fill, `Critical` text, `CriticalStroke` edge | Destructive confirm only: "Delete donor" |
+| `Button.Danger` | `Layer` fill, `Critical` (#C42B1C) text, `CriticalStroke` edge; no glow | Destructive confirm only: "Delete donor" |
 | `Button.Icon` | Square 34 x 34 subtle button holding one `Icon` | Icon-only actions. Needs `AutomationProperties.Name` and a tooltip. |
 | `Button.Chip` | Secondary with a dashed edge | Filter chip at rest ("+ Blood group"). The filled "set" state is not built. |
 | `.Small` of `Primary`, `Secondary`, `Subtle`, `Danger`, `Icon` | 28 high | Rows, panels, banners, toasts |
 
 States: rest, hover (`Hover` or one step of the variant), pressed, keyboard focus (a 2 px `Focus` ring 2 px outside the control, drawn only when
-the last input was the keyboard, `FocusAssist`), disabled (`Layer2` fill, `Ink3` text), busy.
+the last input was the keyboard, `FocusAssist`), disabled (`Layer2` fill, `Ink3` text, no glow and no highlight), busy.
+
+Motion (2.2): the hover and pressed fills are layers whose opacity fades over `Motion.Fast`, on every variant. Pressed also nudges the face down 1 DIP
+(`Motion.PressDepth`, a render transform, so the layout and the hit area do not move) and it returns to exactly 0 on release. The primary glow
+(`controls:ButtonAssist.Glow`, set by `Button.Primary`; any style built on `Button.Template` can set it) brightens on hover and dims and shrinks when
+pressed. It is a `Border` with a `DropShadowEffect` beside the label inside the face, never around it, so the label keeps ClearType (a test checks
+it). A busy primary button keeps its glow.
 
 **The focus ring, on every control.** One ring: 2 px of `Focus`, 2 px outside the control, with the control's corner radius plus 4
 (`Radius.FocusRing` for a 6 radius control, `Radius.FocusRingSmall` for a check box). It shows for keyboard focus only, never after a mouse
@@ -546,8 +571,8 @@ Don't: two primary buttons; a danger button as a primary action; "OK" or "Submit
 
 | State | Look |
 |---|---|
-| Hover | `Layer2` fill |
-| Focus | A 2 px `Primary` bar along the bottom, faded in over `Motion.Fast` |
+| Hover | The `Layer2` fill fades in over `Motion.Fast` |
+| Focus | A 2 px `Brand` bar along the bottom that grows from the centre (ScaleX 0 to 1, `Motion.Standard`, `Ease.Emphasized`) and shrinks back over `Motion.Fast` when the field loses focus |
 | Error | `Critical` border and a 2 px `Critical` bar. Shown when `Validation.HasError` is true on the input, and when `InputAssist.HasError` is true (see below). |
 | Disabled | `Layer2` fill, `Stroke` border, `Ink3` text |
 | Read-only | The quiet `Layer2` fill and `Stroke` border of a disabled field, but `Ink` text: it can be read and copied |
@@ -600,9 +625,10 @@ error that only says "Invalid", a placeholder as the only label.
 
 ### 5.3 Select (ComboBox)
 
-`ComboBox` is styled by default: 34 DIP, same border and focus behaviour as a text field, error state through `Validation.HasError`. The popup is
-the menu surface (`Layer`, 1 px `Stroke`, radius 8, padding 4, flyout shadow on a separate border behind it); items are 34 DIP, the selected item is
-`Selected` and SemiBold with a `Check` at the right. Put it in a `FormField`.
+`ComboBox` is styled by default: 34 DIP, same border and focus behaviour as a text field (the `Brand` bar grows in while it has focus or its list is
+open), error state through `Validation.HasError`. The popup is the menu surface (`Layer`, 1 px `Stroke`, radius 8, padding 4, flyout shadow on a
+separate border behind it) and drops in (`controls:PopupMotion.DropIn`, 5.23); items are 34 DIP, their hover fades in, and the selected item is the
+ruby tint `Selected`, SemiBold, with a `BrandText` `Check` at the right. Put it in a `FormField`.
 
 ```xml
 <controls:FormField Label="Blood group">
@@ -616,15 +642,17 @@ Use `controls:DateField` wherever a date is entered. It is a text box in the one
 "Format: 05 Mar 2022") plus a calendar button. A typed text that does not parse is never guessed: the previous date stays and `ParseError` explains the
 format, which a `FormField` can show as its `Error`. `MinDate` and `MaxDate` limit both the typed text and the calendar (blacked-out days cannot be
 clicked); the chosen date stays selectable when outside the limits (rescheduling). The built-in `DatePicker` (`DatePicker.Lifestream`) and `Calendar`
-(`Calendar.Lifestream`, `Calendar.Popup`) are themed but cannot take that format. `DateField` still uses 2.0 brush names; its calendar button shows `controls:Icon` `Cal`.
+(`Calendar.Lifestream`, `Calendar.Popup`) are themed but cannot take that format. In every calendar the selected day is a `Brand` fill with
+`OnBrand` text and today has a 1 px `Brand` ring with `BrandText` SemiBold digits; the calendar popup drops in. The `DatePicker` focus bar is the
+shared style `DatePicker.FocusBar` (the text field's growing `Brand` bar). `DateField` still uses 2.0 brush names; its calendar button shows `controls:Icon` `Cal`.
 
 ### 5.5 Check box, radio button, toggle switch
 
 | Control | Style | Look |
 |---|---|---|
-| Check box | `CheckBox.Lifestream` (default) | 18 x 18, radius 4. Checked: `Primary` fill and a 13 `Check`; indeterminate: an 8 x 2 bar. 13 `Ink2` label, 8 gap. |
-| Radio button | `RadioButton.Lifestream` (default) | 18 circle with a `Stroke2` ring; selected: `Primary` ring and an 8 `Primary` dot. Label 13 `Ink2`. Always set `GroupName`. |
-| Toggle switch | `ToggleSwitch` (on a `CheckBox`) | 40 x 20 track, radius 10. Off: `Layer` with a `StrokeStrong` edge and a 12 `Ink2` knob at the left. On: `Primary` track, `OnPrimary` knob at the right; the knob slides over `Motion.Fast`. |
+| Check box | `CheckBox.Lifestream` (default) | 18 x 18, radius 4. Checked: `Brand` fill (`BrandHover` on hover) and a 13 `OnBrand` `Check` that pops in from 0.6 (`Selection.PopFrom`, `Ease.Pop`, `Motion.Standard`); indeterminate: an 8 x 2 bar that pops in the same way. 13 `Ink2` label, 8 gap. |
+| Radio button | `RadioButton.Lifestream` (default) | 18 circle with a `Stroke2` ring; selected: `Brand` ring and an 8 `Brand` dot that pops in. Label 13 `Ink2`. Always set `GroupName`. |
+| Toggle switch | `ToggleSwitch` (on a `CheckBox`) | 40 x 20 track, radius 10. Off: `Layer` with a `StrokeStrong` edge and a 12 `Ink2` knob at the left. On: the `Brand` track fades in under an `OnBrand` knob that slides to the right over `Motion.Standard` with `Ease.Emphasized`. |
 
 All have hover, pressed, focus ring and disabled states. Use a toggle for a setting that applies at once, a check box for a choice that is saved with a form.
 
@@ -636,7 +664,8 @@ All have hover, pressed, focus ring and disabled states. Use a toggle for a sett
 ### 5.6 Segmented control
 
 A well (`Brush.Well`, radius 8, padding 2,3) of segments (padding 12,5, 13 text, radius 6); the selected segment is a `Layer` face, `Ink`, SemiBold, with
-a soft shadow on a separate border behind it. Two forms: `Style="{DynamicResource Segmented}"` on a `ListBox` (its `ItemContainerStyle` is
+a soft shadow on a separate border behind it. The face and its shadow ease in when a segment is chosen (a fade and a widen from 0.92,
+`Selection.SegmentFrom`), so the choice reads as a move rather than a jump; the text itself does not move. Two forms: `Style="{DynamicResource Segmented}"` on a `ListBox` (its `ItemContainerStyle` is
 `Segmented.Item`), or radio buttons in a `Border Style="Segmented.Well"` with `Style="Segmented.Option"` and one `GroupName`. Use for 2 to 4 modes of
 the same data (Chart or Table, Light or Dark).
 
@@ -666,7 +695,8 @@ Underline tabs: items with 10 DIP side and 8 DIP vertical padding, 13 text; the 
 
 The `-1` bottom margin lets the 2 px bar cover the strip's line. Assign the strip to `PageHeader.Tabs`.
 
-The selected bar is `Brush.SelectedBar` in both `Tabs.Item` and `Tab.Option` (red means blood; a tab is navigation).
+The selected bar is `Brush.SelectedBar` (the ruby; a lighter ruby in dark so it keeps 3:1) in both `Tabs.Item` and `Tab.Option`; it fades and grows in
+from the centre (`Motion.Standard`, `Ease.Emphasized`) when a tab is chosen.
 
 ### 5.8 Badge
 
@@ -727,14 +757,14 @@ Don't colour a tag by group or status; red here is the group's identity.
 
 ### 5.11 Avatar
 
-`controls:Avatar`: a circle with `Initials` (one or two letters) on `Selected`, or on `BloodSoft` with `Blood` text when `IsBlood="True"` (donors and
-the signed-in staff in the account button). `Source` shows a photo clipped to the circle. `Size` is the diameter (default 32); the font is
+`controls:Avatar`: a circle with `Initials` (one or two letters) on `Selected`, or, when `IsBlood="True"` (donors and the signed-in staff in the
+account button), `BrandText` initials on `BrandSoft` inside a faint 1 px `BrandSoftStrong` ring (the disc draws its `BorderBrush` as that ring). `Source` shows a photo clipped to the circle. `Size` is the diameter (default 32); the font is
 round(Size x 0.375).
 
 A person with no photo is shown by their initials, never by a blank or generic disc: `HasPhoto` is false, and the initials show, when `Source` is
 null and also when it is `Image.DefaultAvatar` (the placeholder drawing the 2.0 `AvatarConverter` returns for "no photo"). Give `Source` a converter
-that returns null for no photo (`PhotoSourceConverter`). On a selected table row, which is filled with the avatar's own `Selected` colour, the disc
-is `Layer`, so it stays visible.
+that returns null for no photo (`PhotoSourceConverter`). On a selected table row, which is filled with the avatar's own `Selected` colour (the same
+tint as `BrandSoft`), the disc is `Layer`, so it stays visible; the blood avatar keeps its ring there.
 
 ```xml
 <controls:Avatar Initials="AM" Size="40" IsBlood="True" />
@@ -742,7 +772,10 @@ is `Layer`, so it stays visible.
 
 ### 5.12 Section
 
-`controls:Section`: a panel (`Layer`, 1 px `Stroke`, `Radius.Panel`) with a header row and the content below it, clipped to the rounded bottom corners.
+`controls:Section`: a panel (`Layer`, 1 px `Stroke`, `Radius.Panel`, the faint ambient card shadow behind it) with a header row and the content below
+it, clipped to the rounded bottom corners. A section that opens something when clicked may add `controls:Lift.OnHover="True"` (2.6): it rises 2 DIP
+and its shadow deepens while the pointer is over it; its template has the `PART_LiftHost`, `PART_Shadow` and `PART_ShadowHover` parts for it. A
+section you only read stays still.
 
 | Property | Meaning |
 |---|---|
@@ -799,8 +832,8 @@ filtering and paging. A list view model that implements `IScrollMemory` gets its
 | Part | Look |
 |---|---|
 | Grid | Transparent, no border (a panel wraps it). `GridLinesVisibility="None"`, column headers only |
-| Header (`DataGridColumnHeader.Lifestream`) | 38 high on `Layer2`, 13 Medium `Ink2`, a 1 px `Stroke` line under it, a 13 `Chevd` sort glyph (turned for ascending), 12 DIP side padding |
-| Row (`DataGridRow.Lifestream`) | At least 44 high, 1 px `Stroke` line under each, `Hover` on hover, `Selected` with a 3 px `SelectedBar` inside the left edge when selected. Never the system highlight, also when the grid has lost focus. |
+| Header (`DataGridColumnHeader.Lifestream`) | 38 high on `Layer2`, 13 Medium `Ink2`, a 1 px `Stroke` line under it, a 13 `Chevd` sort glyph in `BrandText` on the sorted column (turned for ascending), 12 DIP side padding; `Hover` fades in over `Motion.Fast` |
+| Row (`DataGridRow.Lifestream`) | At least 44 high, 1 px `Stroke` line under each, `Hover` fading in over `Motion.Fast` on hover, the ruby tint `Selected` with a 3 px `SelectedBar` (the ruby; lighter in dark for 3:1) inside the left edge when selected. Never the system highlight, also when the grid has lost focus. |
 | Cell (`DataGridCell.Lifestream`) | 12 DIP side padding, 16 left in the first column; keyboard focus draws an inset 2 px ring |
 
 Cell text styles: `DataGrid.TextCell` (14 `Ink`, one line, ellipsis, tooltip when cut; carries no padding of its own), and for a two-line cell
@@ -858,7 +891,7 @@ layer). It is collapsed while closed, so an `Auto` grid column holding it takes 
 
 | Property | Meaning |
 |---|---|
-| `IsOpen` | Show or hide. Opening slides 24 px and fades over 200 ms (decelerate); closing takes 150 ms (accelerate). With animations off it just appears. |
+| `IsOpen` | Show or hide. Opening slides 40 DIP (`Motion.SlideDistance`) and fades over 200 ms with `Ease.Emphasized`; closing slides back out over 150 ms with `Ease.Accelerate`. Once in, no animation is left on it. With animations off it just appears. |
 | `Overline` | Small muted line at the left of the header row ("Donor D-0175"); also the automation name |
 | `HeaderActions` | Content before the close button (a "..." menu button) |
 | `CloseCommand` | Run by the close button and Esc; when null they set `IsOpen` to false |
@@ -878,7 +911,8 @@ add a gutter of your own. Outside a side panel the style changes nothing.
 `controls:DialogSurface` is the dialog container: `Layer`, radius 12, 1 px `Stroke`, the dialog shadow behind it, at most 560 wide. `Title`
 (20/28 SemiBold, level 2 heading, automation name), the content with 24 padding, and an optional `Footer` right-aligned above a 1 px `Stroke` line.
 
-`controls:ModalOverlay` is the full-size modal layer: a `Scrim`, the content centred, a fade plus scale from 0.98 over 180 ms on opening, Esc and a click
+`controls:ModalOverlay` is the full-size modal layer: a `Scrim` that fades in (`Motion.Standard`), the content centred, fading and growing from 0.96
+(`Motion.DialogScaleFrom`) over 260 ms (`Motion.Emphasized`, `Ease.Emphasized`) on opening and resting at exactly scale 1, Esc and a click
 on the scrim run `CloseCommand` (or set `IsOpen` to false), Tab cycles inside the content, focus moves into the content on open and returns to where it
 was on close. Place it as the last child of the window's root grid so it covers everything.
 
@@ -897,7 +931,8 @@ was on close. Place it as the last child of the window's root grid so it covers 
 ```
 
 Dialogs are for multi-step work (record a donation, fulfil a request) and confirmations. Editing a record happens in the side panel (planned, not built).
-The older `Controls/DialogWindow` (a separate window) is the 2.0 route and is still used by existing dialogs. A confirmation names the record, starts
+The older `Controls/DialogWindow` (a separate window) is the 2.0 route and is still used by existing dialogs. A form dialog window
+(`Features/Dialogs/FormDialogWindow`) makes the same entrance as the overlay: its content fades and grows from 0.96. A confirmation names the record, starts
 focus on the cancelling button, and its danger button says verb and object.
 
 ### 5.17 ElevatedSurface
@@ -907,7 +942,7 @@ border behind the content.
 
 | Property | Meaning |
 |---|---|
-| `Level` | `Flyout`, `Dialog` or `Panel` (see Elevation) |
+| `Level` | `Flyout`, `Dialog`, `Panel` or `Card` (see Elevation). `Card` is a resting card: the ambient card shadow and the parts `controls:Lift.OnHover` uses |
 | `CornerRadius` | Radius of the surface and its shadow; use `{DynamicResource Radius.Panel}` |
 
 ```xml
@@ -923,6 +958,10 @@ clipped.
 shadow behind it, 280 to 470 wide, an icon by kind (`Success` is `Checkc` in `Success`, `Warning` is `Alert` in `Warning`, `Error` is `Alert` in
 `Critical`, otherwise `Info`), the message (14 SemiBold), an optional action button (View, Undo, Reload) and a dismiss button. The host is a polite live
 region; a new toast raises a live-region event.
+
+Motion: a new toast rises 12 DIP (`Motion.ToastRise`) and fades in over `Motion.Emphasized` with `Ease.Emphasized`, resting at exactly offset 0. A
+dismissed or expired toast fades and slides back down over `Motion.Standard` with `Ease.Accelerate` before it leaves the stack (the host keeps it
+until its exit ends, and it takes no pointer input meanwhile). With animations off a toast just appears and goes.
 
 Lifetimes: 8 s by default, 10 s when the toast carries an action such as Undo; a caller may ask for 6 to 10 s (clamped). A toast pauses while hovered
 or focused. A toast outlives the screen that showed it.
@@ -968,7 +1007,7 @@ view model.
 
 ### 5.21 Progress bar
 
-The default `ProgressBar` style: a 4 high `Well` track with a `Primary` fill, radius 2. Indeterminate shows a 30 % segment sliding over 1.4 s (resting
+The default `ProgressBar` style: a 4 high `Well` track with a `Brand` (ruby) fill, radius 2. Indeterminate shows a 30 % `Brand` segment sliding over 1.4 s (resting
 in the middle when animations are off). Use it for a known long operation inside a panel; use a busy button for a single action.
 
 ### 5.22 MeterBar
@@ -994,11 +1033,17 @@ A low group switches `Fill` and the count to `Brush.Critical`; the count must sa
 
 ### 5.23 Tooltip, context menu, Kbd
 
+**Popup entrance.** Every menu, context menu, submenu, combo box list, tooltip, calendar popup and the record picker's results drop in: a fade plus a
+6 DIP drop (`Motion.MenuDrop`) over `Motion.Menu` (160) with `Ease.Decelerate`, ending at exactly offset 0. It is the attached property
+`controls:PopupMotion.DropIn="True"` on the root of the popup's content (the grid that holds the shadow layer and the surface); a new flyout uses it
+too. A root that already has a render transform of its own is left alone.
+
 **Tooltip** (`ToolTip.Lifestream`, applied to every `ToolTip`): the menu surface with 10,6 padding, 13 Medium text, at most 380 wide, flyout shadow behind
 it. Add the shortcut after the text: `ToolTip="Record donation (Ctrl+D)"`. Every icon-only button has a tooltip.
 
 **Context menu** (`ContextMenu.Lifestream`, `MenuItem.Lifestream`, and a themed `Separator`): `Layer`, 1 px `Stroke`, radius 8, padding 4, items 34
-high with radius 4, flyout shadow behind. They are implicit and name the font themselves, so every menu (account menu, the text-edit menu on every field,
+high with radius 4, flyout shadow behind. An item's hover fades in over `Motion.Fast`; a checked item is the ruby tint `Selected`, SemiBold, with a
+`BrandText` check. They are implicit and name the font themselves, so every menu (account menu, the text-edit menu on every field,
 the "..." menu of a panel) is themed. Show a shortcut with `InputGestureText="Ctrl+B"`.
 
 ```xml

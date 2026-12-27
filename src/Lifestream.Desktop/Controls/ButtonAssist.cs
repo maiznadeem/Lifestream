@@ -218,8 +218,14 @@ public sealed class ButtonHost : Grid
             return size;
         }
 
-        // The template's trigger shows or collapses the busy text at once; measure again with it.
+        // The template's trigger shows or collapses the busy text at once; measure again with it. The busy layer sits inside the face, which would
+        // otherwise answer with the size it measured a moment ago, so the face (every direct child) is measured afresh.
         ButtonAssist.SetHasLabel(button, hasLabel);
+        foreach (UIElement child in InternalChildren)
+        {
+            child.InvalidateMeasure();
+        }
+
         return base.MeasureOverride(constraint);
     }
 
