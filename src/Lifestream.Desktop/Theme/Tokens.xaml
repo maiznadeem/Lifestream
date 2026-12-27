@@ -120,9 +120,25 @@
   <!-- Easing: decelerate into place when something opens, accelerate away when it closes -->
   <CubicEase x:Key="Ease.Decelerate" EasingMode="EaseOut" />
   <CubicEase x:Key="Ease.Accelerate" EasingMode="EaseIn" />
-  <sys:Double x:Key="Motion.SlideDistance">24</sys:Double>
+  <sys:Double x:Key="Motion.SlideDistance">40</sys:Double>
   <sys:Double x:Key="Motion.ToastRise">12</sys:Double>
-  <sys:Double x:Key="Motion.DialogScaleFrom">0.98</sys:Double>
+  <sys:Double x:Key="Motion.DialogScaleFrom">0.96</sys:Double>
+  <!-- 2.2 motion: 240 for a page entering (fade and a 10 DIP rise), 260 for the emphasized moves (the sidebar drawer, the sign-in panel),
+       40 between the items of a staggered entrance, 160 for a menu or flyout dropping 6 DIP into place, a 2 DIP lift for a card under the
+       pointer, 1 DIP for a pressed button, and a 16 s cycle for the sign-in hero's drifting streams (still when animations are off). -->
+  <sys:Double x:Key="Motion.PageEnter.Milliseconds">240</sys:Double>
+  <sys:Double x:Key="Motion.Emphasized.Milliseconds">260</sys:Double>
+  <sys:Double x:Key="Motion.Stagger.Milliseconds">40</sys:Double>
+  <sys:Double x:Key="Motion.Menu.Milliseconds">160</sys:Double>
+  <sys:Double x:Key="Motion.Ambient.Milliseconds">16000</sys:Double>
+  <sys:Double x:Key="Motion.PageRise">10</sys:Double>
+  <sys:Double x:Key="Motion.MenuDrop">6</sys:Double>
+  <sys:Double x:Key="Motion.CardLift">2</sys:Double>
+  <sys:Double x:Key="Motion.PressDepth">1</sys:Double>
+  <!-- Emphasized: a long, soft landing for big moves (drawers, pages, the hero) -->
+  <QuinticEase x:Key="Ease.Emphasized" EasingMode="EaseOut" />
+  <!-- A small overshoot for things that pop in (a badge count, the selected sidebar bar) -->
+  <BackEase x:Key="Ease.Pop" EasingMode="EaseOut" Amplitude="0.35" />
 
   <!-- Sizes (DIP): controls 34 (compact 28), table rows 44 (compact 34), table header 38, title bar 44 (40 in a compact window),
        caption buttons 46 wide, the sidebar 236 (52 as a rail), the side panel 420 (352 compact), the command palette 640. -->
@@ -204,6 +220,16 @@
   <sys:Double x:Key="Elevation.Dialog.Opacity">0.22</sys:Double>
   <sys:Double x:Key="Elevation.Panel.Blur">24</sys:Double>
   <sys:Double x:Key="Elevation.Panel.Opacity">0.10</sys:Double>
+  <!-- 2.2: resting cards carry a faint ambient shadow (0 2 12 at 5 %), lifted on hover to 0 8 24 at 10 %; the primary button glows
+       (0 4 12 in Color.PrimaryGlow). Always on a layer behind the content. -->
+  <sys:Double x:Key="Elevation.Card.Blur">12</sys:Double>
+  <sys:Double x:Key="Elevation.Card.Offset">2</sys:Double>
+  <sys:Double x:Key="Elevation.Card.Opacity">0.05</sys:Double>
+  <sys:Double x:Key="Elevation.CardHover.Blur">24</sys:Double>
+  <sys:Double x:Key="Elevation.CardHover.Offset">8</sys:Double>
+  <sys:Double x:Key="Elevation.CardHover.Opacity">0.10</sys:Double>
+  <sys:Double x:Key="Elevation.Glow.Blur">12</sys:Double>
+  <sys:Double x:Key="Elevation.Glow.Offset">4</sys:Double>
 
   <!-- Insets and radii of the direction A templates and screens (named by side: H/V both sides, L T R B one side; N is minus). -->
   <Thickness x:Key="Inset.T14">0,14,0,0</Thickness>

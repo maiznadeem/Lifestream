@@ -12,4 +12,8 @@
   <x:Static x:Key="Motion.Shimmer" Member="theme:MotionSettings.Shimmer" />
   <x:Static x:Key="Motion.SpinnerTurn" Member="theme:MotionSettings.SpinnerTurn" />
   <x:Static x:Key="Motion.SpinnerRepeat" Member="theme:MotionSettings.SpinnerRepeat" />
+  <x:Static x:Key="Motion.PageEnter" Member="theme:MotionSettings.PageEnter" />
+  <x:Static x:Key="Motion.Emphasized" Member="theme:MotionSettings.Emphasized" />
+  <x:Static x:Key="Motion.Menu" Member="theme:MotionSettings.Menu" />
+  <x:Static x:Key="Motion.Ambient" Member="theme:MotionSettings.Ambient" />
 </ResourceDictionary>

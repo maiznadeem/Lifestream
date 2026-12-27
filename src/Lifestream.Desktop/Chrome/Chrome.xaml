@@ -60,7 +60,7 @@
     </Setter>
   </Style>
 
-  <!-- The app mark of direction A: a blood drop with a white stream wave. Scales to any size; the colours follow the theme. -->
+  <!-- The app mark (2.2 "Ruby"): a ruby drop with two white stream currents and a shine. Scales to any size; the colours follow the theme. -->
   <Style TargetType="controls:LogoMark">
     <Setter Property="Width" Value="20" />
     <Setter Property="Height" Value="20" />
@@ -71,8 +71,10 @@
         <ControlTemplate TargetType="controls:LogoMark">
           <Viewbox Stretch="Uniform">
             <Canvas Width="32" Height="32">
-              <Path Data="{StaticResource Geometry.LogoDrop}" Fill="{DynamicResource Brush.Blood}" />
-              <Path Data="{StaticResource Geometry.LogoWave}" Stroke="{DynamicResource Brush.OnBlood}" StrokeThickness="2.1" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+              <Path Data="{StaticResource Geometry.LogoDrop}" Fill="{DynamicResource Brush.LogoFill}" />
+              <Path Data="{StaticResource Geometry.LogoShine}" Stroke="{DynamicResource Brush.LogoShine}" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+              <Path Data="{StaticResource Geometry.LogoWave}" Stroke="{DynamicResource Brush.OnBlood}" StrokeThickness="2.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+              <Path Data="{StaticResource Geometry.LogoWave2}" Stroke="{DynamicResource Brush.OnBlood}" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Opacity="0.72" />
             </Canvas>
           </Viewbox>
         </ControlTemplate>

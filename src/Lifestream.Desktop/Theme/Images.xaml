@@ -2,8 +2,11 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <!-- Vector artwork shared by the whole app. There are no raster images in the build (SHELL-43). Artwork with colour follows the theme, so it
        lives with the colours: the default avatar is Image.DefaultAvatar in Colors.Light.xaml / Colors.Dark.xaml, and the app mark is the
-       controls:LogoMark control (Controls/LogoMark.cs, Controls/Surfaces.xaml). The geometry below is the mark of direction A, in a 32 x 32 grid:
-       a blood drop with a white stream wave across its belly (the same shape as the app icon, tools/generate-icons.ps1). -->
-  <Geometry x:Key="Geometry.LogoDrop">M16,2.5 C16,2.5 6.2,13.2 6.2,19.6 A9.8,9.8 0 0 0 25.8,19.6 C25.8,13.2 16,2.5 16,2.5 Z</Geometry>
-  <Geometry x:Key="Geometry.LogoWave">M10.6,20.4 C12.4,18.8 14.2,18.8 16,20.4 C17.8,22 19.6,22 21.4,20.4</Geometry>
+       controls:LogoMark control (Controls/LogoMark.cs, Controls/Surfaces.xaml). The geometry below is the 2.2 "Ruby" mark, in a 32 x 32 grid:
+       a ruby drop (Brush.LogoFill, a gradient) with two white stream currents across its belly, the lower one fainter, and a soft shine at its
+       upper left (the same shapes as the app icon, tools/generate-icons.ps1). -->
+  <Geometry x:Key="Geometry.LogoDrop">M16,2 C16,2 5.6,13.2 5.6,19.8 A10.4,10.4 0 0 0 26.4,19.8 C26.4,13.2 16,2 16,2 Z</Geometry>
+  <Geometry x:Key="Geometry.LogoWave">M9.4,19.4 C11.6,17.4 13.8,17.4 16,19.4 C18.2,21.4 20.4,21.4 22.6,19.4</Geometry>
+  <Geometry x:Key="Geometry.LogoWave2">M11.4,24.2 C12.9,23 14.5,23 16,24.2 C17.5,25.4 19.1,25.4 20.6,24.2</Geometry>
+  <Geometry x:Key="Geometry.LogoShine">M10.6,14.6 C11.4,12.7 12.6,10.9 14,9.2</Geometry>
 </ResourceDictionary>

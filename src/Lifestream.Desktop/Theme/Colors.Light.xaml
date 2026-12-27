@@ -3,37 +3,37 @@
                     xmlns:po="http://schemas.microsoft.com/winfx/2006/xaml/presentation/options"
                     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
                     mc:Ignorable="po">
-  <!-- Light colour tokens of direction A, "Ward" (docs/design-system.md). The ONLY place, with Colors.Dark.xaml, where a colour literal may appear.
+  <!-- Light colour tokens of direction A, "Ward", in the 2.2 "Ruby" brand (docs/design-system.md). The ONLY place, with Colors.Dark.xaml, where a colour literal may appear.
        Both files define exactly the same keys; ThemeService swaps one for the other at runtime, so every view refers to brushes with DynamicResource.
        Section 1 is the token set; section 2 maps the 2.0 key names onto it so screens not yet rebuilt follow the theme too. -->
 
   <!-- 1. Tokens -->
-  <Color x:Key="Color.Canvas">#F1F3F6</Color>
+  <Color x:Key="Color.Canvas">#F6F4F5</Color>
   <Color x:Key="Color.Layer">#FFFFFF</Color>
-  <Color x:Key="Color.Layer2">#F7F8FA</Color>
-  <Color x:Key="Color.Stroke">#E1E5EB</Color>
-  <Color x:Key="Color.Stroke2">#C8CFD9</Color>
+  <Color x:Key="Color.Layer2">#FAF8F9</Color>
+  <Color x:Key="Color.Stroke">#ECE7E9</Color>
+  <Color x:Key="Color.Stroke2">#D6CDD1</Color>
   <!-- The bottom edge of a text field: ink at 45 % over Stroke2 -->
-  <Color x:Key="Color.StrokeStrong">#767D86</Color>
-  <Color x:Key="Color.Ink">#121820</Color>
-  <Color x:Key="Color.Ink2">#47515F</Color>
-  <Color x:Key="Color.Ink3">#616D7C</Color>
-  <Color x:Key="Color.Hover">#F2F4F7</Color>
-  <Color x:Key="Color.Selected">#EAF0F7</Color>
-  <Color x:Key="Color.SelectedBar">#1B2533</Color>
-  <Color x:Key="Color.Primary">#1B2533</Color>
-  <Color x:Key="Color.PrimaryHover">#2B3749</Color>
-  <Color x:Key="Color.PrimaryPressed">#0D131B</Color>
+  <Color x:Key="Color.StrokeStrong">#7D7377</Color>
+  <Color x:Key="Color.Ink">#1A1216</Color>
+  <Color x:Key="Color.Ink2">#4F454A</Color>
+  <Color x:Key="Color.Ink3">#6B6166</Color>
+  <Color x:Key="Color.Hover">#F6F2F4</Color>
+  <Color x:Key="Color.Selected">#FCEEF1</Color>
+  <Color x:Key="Color.SelectedBar">#C41A3B</Color>
+  <Color x:Key="Color.Primary">#C41A3B</Color>
+  <Color x:Key="Color.PrimaryHover">#D02145</Color>
+  <Color x:Key="Color.PrimaryPressed">#A3132F</Color>
   <Color x:Key="Color.OnPrimary">#FFFFFF</Color>
-  <Color x:Key="Color.OnPrimaryPressed">#CCFFFFFF</Color>
-  <Color x:Key="Color.Focus">#1B2533</Color>
-  <Color x:Key="Color.Blood">#B4162E</Color>
-  <Color x:Key="Color.BloodSoft">#FBE8EB</Color>
-  <Color x:Key="Color.Critical">#B4162E</Color>
-  <Color x:Key="Color.CriticalSoft">#FBE8EB</Color>
+  <Color x:Key="Color.OnPrimaryPressed">#E6FFFFFF</Color>
+  <Color x:Key="Color.Focus">#1A1216</Color>
+  <Color x:Key="Color.Blood">#B3133A</Color>
+  <Color x:Key="Color.BloodSoft">#FCEEF1</Color>
+  <Color x:Key="Color.Critical">#C42B1C</Color>
+  <Color x:Key="Color.CriticalSoft">#FDECEA</Color>
   <!-- Danger button edge: critical at 45 % over Stroke2; pressed fill: critical at 18 % over Layer -->
-  <Color x:Key="Color.CriticalStroke">#BF7C8C</Color>
-  <Color x:Key="Color.CriticalPressed">#F2D5D9</Color>
+  <Color x:Key="Color.CriticalStroke">#C9776C</Color>
+  <Color x:Key="Color.CriticalPressed">#F8D9D5</Color>
   <Color x:Key="Color.Success">#0F6E45</Color>
   <Color x:Key="Color.SuccessSoft">#E2F3EA</Color>
   <Color x:Key="Color.SuccessStroke">#A2C1B9</Color>
@@ -46,21 +46,21 @@
   <Color x:Key="Color.CloseHover">#C42B1C</Color>
   <Color x:Key="Color.OnCloseHover">#FFFFFF</Color>
   <!-- Ink at 9 % and 5 %: window caption buttons, and other quiet hover tints over Mica -->
-  <Color x:Key="Color.CaptionHover">#17121820</Color>
-  <Color x:Key="Color.CaptionPressed">#0D121820</Color>
+  <Color x:Key="Color.CaptionHover">#171A1216</Color>
+  <Color x:Key="Color.CaptionPressed">#0D1A1216</Color>
   <!-- Ink at 6 %: the overlay scrollbar track, the segmented control's well -->
-  <Color x:Key="Color.Well">#0F121820</Color>
+  <Color x:Key="Color.Well">#0F1A1216</Color>
   <!-- Layer at 75 % and 80 %: the title-bar search field and the active sidebar item, both on Mica -->
   <Color x:Key="Color.LayerOnMica">#BFFFFFFF</Color>
-  <Color x:Key="Color.NavActive">#CCFFFFFF</Color>
-  <Color x:Key="Color.Skeleton1">#ECEFF3</Color>
-  <Color x:Key="Color.Skeleton2">#F7F8FA</Color>
-  <Color x:Key="Color.Scrim">#66121820</Color>
-  <Color x:Key="Color.Shadow">#0F1720</Color>
+  <Color x:Key="Color.NavActive">#E6FFFFFF</Color>
+  <Color x:Key="Color.Skeleton1">#F0ECEE</Color>
+  <Color x:Key="Color.Skeleton2">#FAF8F9</Color>
+  <Color x:Key="Color.Scrim">#661A1216</Color>
+  <Color x:Key="Color.Shadow">#2A0A14</Color>
   <!-- The Mica fallback (Windows 10, renders, Mica unavailable): a faint cool-to-warm wash -->
-  <Color x:Key="Color.MicaStart">#EEF1F6</Color>
-  <Color x:Key="Color.MicaMid">#F3F1F3</Color>
-  <Color x:Key="Color.MicaEnd">#EFF2F5</Color>
+  <Color x:Key="Color.MicaStart">#F8EEF1</Color>
+  <Color x:Key="Color.MicaMid">#F5F2F5</Color>
+  <Color x:Key="Color.MicaEnd">#EFF1F6</Color>
 
   <SolidColorBrush x:Key="Brush.Canvas" Color="{StaticResource Color.Canvas}" />
   <SolidColorBrush x:Key="Brush.Layer" Color="{StaticResource Color.Layer}" />
@@ -124,10 +124,10 @@
   </LinearGradientBrush>
 
   <!-- Charts: Skia paints read these colours when they draw (Features/Dashboard). Donated is blood, issued is info. -->
-  <Color x:Key="Color.Chart1">#B4162E</Color>
+  <Color x:Key="Color.Chart1">#C41A3B</Color>
   <Color x:Key="Color.Chart2">#1D5BB8</Color>
-  <Color x:Key="Color.ChartGrid">#E1E5EB</Color>
-  <Color x:Key="Color.ChartText">#616D7C</Color>
+  <Color x:Key="Color.ChartGrid">#ECE7E9</Color>
+  <Color x:Key="Color.ChartText">#6B6166</Color>
   <SolidColorBrush x:Key="Brush.Chart1" Color="{StaticResource Color.Chart1}" />
   <SolidColorBrush x:Key="Brush.Chart2" Color="{StaticResource Color.Chart2}" />
 
@@ -150,22 +150,93 @@
     </DrawingImage.Drawing>
   </DrawingImage>
 
+
+  <!-- 1b. Brand "Ruby" (2.2): the filled primary button, the logo, the sign-in hero and the brand accents. Brand and Primary are the same
+       colour; Primary keeps its name for the controls that already use it. PrimaryStart/End are the stops of the primary button's fill
+       (Brush.PrimaryFill), Logo* the mark's gradient and shine, Hero* the sign-in brand panel. White text on every Primary* and Hero* stop
+       is at least 4.5:1. ThemeService.ApplyHighContrast maps every one of these to a system colour. -->
+  <Color x:Key="Color.Brand">#C41A3B</Color>
+  <Color x:Key="Color.BrandHover">#D02145</Color>
+  <Color x:Key="Color.BrandPressed">#A3132F</Color>
+  <Color x:Key="Color.BrandText">#B3133A</Color>
+  <Color x:Key="Color.BrandSoft">#FCEEF1</Color>
+  <Color x:Key="Color.BrandSoftStrong">#F8DDE3</Color>
+  <Color x:Key="Color.OnBrand">#FFFFFF</Color>
+  <Color x:Key="Color.PrimaryStart">#CF2146</Color>
+  <Color x:Key="Color.PrimaryEnd">#B8173E</Color>
+  <Color x:Key="Color.PrimaryHoverStart">#D9284F</Color>
+  <Color x:Key="Color.PrimaryHoverEnd">#C41A3B</Color>
+  <Color x:Key="Color.PrimaryGlow">#59C41A3B</Color>
+  <Color x:Key="Color.PrimaryEdge">#33FFFFFF</Color>
+  <Color x:Key="Color.LogoStart">#EE3D5A</Color>
+  <Color x:Key="Color.LogoEnd">#A3132F</Color>
+  <Color x:Key="Color.LogoShine">#73FFFFFF</Color>
+  <Color x:Key="Color.HeroStart">#C41A3B</Color>
+  <Color x:Key="Color.HeroMid">#7E0F2F</Color>
+  <Color x:Key="Color.HeroEnd">#2B0A1B</Color>
+  <Color x:Key="Color.OnHero">#FFFFFF</Color>
+  <Color x:Key="Color.OnHero2">#E0FFFFFF</Color>
+  <Color x:Key="Color.HeroWave">#24FFFFFF</Color>
+  <Color x:Key="Color.HeroWave2">#14FFFFFF</Color>
+  <Color x:Key="Color.HeroCard">#1AFFFFFF</Color>
+  <Color x:Key="Color.HeroCardStroke">#33FFFFFF</Color>
+  <Color x:Key="Color.CardShadow">#2A0A14</Color>
+  <Color x:Key="Color.Accent">#C41A3B</Color>
+  <Color x:Key="Color.AccentSoft">#14C41A3B</Color>
+  <SolidColorBrush x:Key="Brush.Brand" Color="{StaticResource Color.Brand}" />
+  <SolidColorBrush x:Key="Brush.BrandHover" Color="{StaticResource Color.BrandHover}" />
+  <SolidColorBrush x:Key="Brush.BrandPressed" Color="{StaticResource Color.BrandPressed}" />
+  <SolidColorBrush x:Key="Brush.BrandText" Color="{StaticResource Color.BrandText}" />
+  <SolidColorBrush x:Key="Brush.BrandSoft" Color="{StaticResource Color.BrandSoft}" />
+  <SolidColorBrush x:Key="Brush.BrandSoftStrong" Color="{StaticResource Color.BrandSoftStrong}" />
+  <SolidColorBrush x:Key="Brush.OnBrand" Color="{StaticResource Color.OnBrand}" />
+  <SolidColorBrush x:Key="Brush.OnHero" Color="{StaticResource Color.OnHero}" />
+  <SolidColorBrush x:Key="Brush.OnHero2" Color="{StaticResource Color.OnHero2}" />
+  <SolidColorBrush x:Key="Brush.HeroWave" Color="{StaticResource Color.HeroWave}" />
+  <SolidColorBrush x:Key="Brush.HeroWave2" Color="{StaticResource Color.HeroWave2}" />
+  <SolidColorBrush x:Key="Brush.HeroCard" Color="{StaticResource Color.HeroCard}" />
+  <SolidColorBrush x:Key="Brush.HeroCardStroke" Color="{StaticResource Color.HeroCardStroke}" />
+  <SolidColorBrush x:Key="Brush.Accent" Color="{StaticResource Color.Accent}" />
+  <SolidColorBrush x:Key="Brush.AccentSoft" Color="{StaticResource Color.AccentSoft}" />
+  <SolidColorBrush x:Key="Brush.PrimaryEdge" Color="{StaticResource Color.PrimaryEdge}" />
+  <!-- The primary button's fill: a soft top-to-bottom ruby gradient, and its hover. -->
+  <LinearGradientBrush x:Key="Brush.PrimaryFill" StartPoint="0,0" EndPoint="0,1" po:Freeze="True">
+    <GradientStop Color="{StaticResource Color.PrimaryStart}" Offset="0" />
+    <GradientStop Color="{StaticResource Color.PrimaryEnd}" Offset="1" />
+  </LinearGradientBrush>
+  <LinearGradientBrush x:Key="Brush.PrimaryFillHover" StartPoint="0,0" EndPoint="0,1" po:Freeze="True">
+    <GradientStop Color="{StaticResource Color.PrimaryHoverStart}" Offset="0" />
+    <GradientStop Color="{StaticResource Color.PrimaryHoverEnd}" Offset="1" />
+  </LinearGradientBrush>
+  <!-- The logo drop: light ruby at the top left to deep ruby at the bottom. -->
+  <LinearGradientBrush x:Key="Brush.LogoFill" StartPoint="0.2,0" EndPoint="0.8,1" po:Freeze="True">
+    <GradientStop Color="{StaticResource Color.LogoStart}" Offset="0" />
+    <GradientStop Color="{StaticResource Color.LogoEnd}" Offset="1" />
+  </LinearGradientBrush>
+  <SolidColorBrush x:Key="Brush.LogoShine" Color="{StaticResource Color.LogoShine}" />
+  <!-- The sign-in brand panel: ruby at the top left falling to a deep plum. -->
+  <LinearGradientBrush x:Key="Brush.Hero" StartPoint="0,0" EndPoint="1,1" po:Freeze="True">
+    <GradientStop Color="{StaticResource Color.HeroStart}" Offset="0" />
+    <GradientStop Color="{StaticResource Color.HeroMid}" Offset="0.55" />
+    <GradientStop Color="{StaticResource Color.HeroEnd}" Offset="1" />
+  </LinearGradientBrush>
+
   <!-- 2. The 2.0 names, mapped onto the tokens (kept so every existing screen follows the theme; new code uses section 1) -->
-  <Color x:Key="Color.SurfaceCanvas">#F1F3F6</Color>
+  <Color x:Key="Color.SurfaceCanvas">#F6F4F5</Color>
   <Color x:Key="Color.SurfaceRaised">#FFFFFF</Color>
-  <Color x:Key="Color.SurfaceHover">#F2F4F7</Color>
-  <Color x:Key="Color.SurfacePressed">#EAF0F7</Color>
-  <Color x:Key="Color.SurfaceSelected">#EAF0F7</Color>
-  <Color x:Key="Color.SurfaceInputHover">#F7F8FA</Color>
+  <Color x:Key="Color.SurfaceHover">#F6F2F4</Color>
+  <Color x:Key="Color.SurfacePressed">#FCEEF1</Color>
+  <Color x:Key="Color.SurfaceSelected">#FCEEF1</Color>
+  <Color x:Key="Color.SurfaceInputHover">#FAF8F9</Color>
   <Color x:Key="Color.SurfaceInputFocus">#FFFFFF</Color>
-  <Color x:Key="Color.TextPrimary">#121820</Color>
-  <Color x:Key="Color.TextSecondary">#47515F</Color>
-  <Color x:Key="Color.TextMuted">#616D7C</Color>
-  <Color x:Key="Color.TextDisabled">#616D7C</Color>
+  <Color x:Key="Color.TextPrimary">#1A1216</Color>
+  <Color x:Key="Color.TextSecondary">#4F454A</Color>
+  <Color x:Key="Color.TextMuted">#6B6166</Color>
+  <Color x:Key="Color.TextDisabled">#6B6166</Color>
   <Color x:Key="Color.TextOnPrimary">#FFFFFF</Color>
-  <Color x:Key="Color.BorderSubtle">#E1E5EB</Color>
-  <Color x:Key="Color.SkeletonBase">#ECEFF3</Color>
-  <Color x:Key="Color.SkeletonHighlight">#F7F8FA</Color>
+  <Color x:Key="Color.BorderSubtle">#ECE7E9</Color>
+  <Color x:Key="Color.SkeletonBase">#F0ECEE</Color>
+  <Color x:Key="Color.SkeletonHighlight">#FAF8F9</Color>
   <SolidColorBrush x:Key="Brush.SurfaceCanvas" Color="{StaticResource Color.Canvas}" />
   <SolidColorBrush x:Key="Brush.SurfaceRaised" Color="{StaticResource Color.Layer}" />
   <SolidColorBrush x:Key="Brush.SurfaceHover" Color="{StaticResource Color.Hover}" />
