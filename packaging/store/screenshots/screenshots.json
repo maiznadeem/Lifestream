@@ -1,14 +1,14 @@
 {
   "dataset": "demo",
   "generatedBy": "tools/generate-screenshots.ps1",
-  "source": "real API over a fresh database filled by DemoDataGenerator, signed in with Try the demo, data relative to 2026-11-20 as the clinic stood at 13:08 UTC, times in the clinic's own zone (UTC)",
+  "source": "real API over a fresh database filled by DemoDataGenerator, signed in with Try the demo, data relative to 2026-12-27 as the clinic stood at 18:30 UTC, times in the clinic's own zone (UTC)",
   "dashboard": {
     "Donors": 100,
     "Patients": 35,
     "Pending appointments": 70,
     "Pending requests": 40,
-    "Units in stock": 42,
-    "Expiring within 7 days": 4
+    "Units in stock": 49,
+    "Expiring within 7 days": 5
   },
   "files": [
     {
@@ -16,70 +16,70 @@
       "file": "login.png",
       "width": 1366,
       "height": 768,
-      "sha256": "e8215181d1b3d33d1a80b8bd8efd5acc555ea845b24afe99f0597d0693c599fe"
+      "sha256": "d6539a5ebbc907ea3a92f3fcedee2b72909610a369406dd7171e27155fa28388"
     },
     {
       "screen": "dashboard",
       "file": "dashboard.png",
       "width": 1366,
       "height": 768,
-      "sha256": "da59d503844f68691f5945eb7533c407152121464a7a99762c92ec83f477986b"
+      "sha256": "1898adae39ee161940207d78bd0a8c8b0a444d8ab9f237dbdb573cc8d48be245"
     },
     {
       "screen": "donors",
       "file": "donors.png",
       "width": 1366,
       "height": 768,
-      "sha256": "3d4bbd745d4138a63ee568f5305b2f826203c6d8edcd0f9219a903ce105b400e"
+      "sha256": "f2f1d4b64ff45e44f4d9ff1e4e3b5c88b195091d1a0df5a06381ccd8dbef57b1"
     },
     {
       "screen": "patients",
       "file": "patients.png",
       "width": 1366,
       "height": 768,
-      "sha256": "6d57c8b69c39972112d9eb287c177d6f4c16f03cbc9bbe03b114c647ae0e11b5"
+      "sha256": "380dc82be8b15c711d601322301d8cfaa74ef59cff3d1b253af7e3bc81f99423"
     },
     {
       "screen": "appointments",
       "file": "appointments.png",
       "width": 1366,
       "height": 768,
-      "sha256": "a4c2cec679e47addea9ca7fb5ec3a39cb532197b7064e2893374f0d3d25b731c"
+      "sha256": "b18d39e2dc5a0a63496d92231512dd2ecc08a753b2744ef8cd6168f10ff98f06"
     },
     {
       "screen": "requests",
       "file": "requests.png",
       "width": 1366,
       "height": 768,
-      "sha256": "4094327e4894ed42e066f24bfa2bc2fa7695a25693d37373924b3be48bbc44f6"
+      "sha256": "b980e092627692c640589ad1e7d3d98831051df4512dff7b6eacc0dfe94503a7"
     },
     {
       "screen": "stock",
       "file": "stock.png",
       "width": 1366,
       "height": 768,
-      "sha256": "f33d6020d6e64c606fa4f6404a0cc5184f7ad2eb89c1a7f3823c87714be48d9b"
+      "sha256": "9522d2f2f379b0715de1558e9a440029e42730d6c4b1b145399ed24b29dbbed2"
     },
     {
       "screen": "receipts",
       "file": "receipts.png",
       "width": 1366,
       "height": 768,
-      "sha256": "fc0b66b4367700e1a0cb267e98be223a3b64c54ab9099967ea73a6d9159812da"
+      "sha256": "6af1870a1c57b9d2a0b6cac6d887b555dd2e0c78efe5724b37c5264b15e03df6"
     },
     {
       "screen": "staff",
       "file": "staff.png",
       "width": 1366,
       "height": 768,
-      "sha256": "86efb80341d3bad58e7dc12f3a9eba2a96dcd61ad58d288687755c2d37ddac52"
+      "sha256": "d09bb106fcfa1f9353f0cddc737107a3c6d809f05b1c50bc6300cf43806ab928"
     },
     {
       "screen": "profile",
       "file": "profile.png",
       "width": 1366,
       "height": 768,
-      "sha256": "f62b331fde971f29ed4249b3bdb8f3bc097be902637d5340492bf75c60da3063"
+      "sha256": "834a80299b05b16fce6f92fcf2400ba3a315fbee386231aaf0cd6c60bd3bd100"
     }
   ]
 }
