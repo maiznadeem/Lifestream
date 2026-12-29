@@ -35,6 +35,9 @@ Every part writes one JSON object per line in the shape of OracleVMOps `LOGGING.
   message. No body, header, token, query string or raw path is logged. `LOG_LEVEL` (debug, info, warn, error) overrides the level.
 - **Edge** (`part: edge`): the Worker logs one line per request to Workers Logs and forwards the visitor's ray as `X-CF-Ray`, which the
   API logs as `ray` (Cloudflare gives the Worker's own call to the origin a new `CF-Ray`). Filter on one ray to see a request at both.
+  Health checks answered 2xx are `debug`. A `/readyz` 503 is the free database waking after its 15-minute pause (42 to 58 s, by design):
+  it is `info` with `event: waking`, so each wake shows as a short run of these lines and a database that never wakes as a long one.
+  Every other 5xx, health routes included, is `error`.
 - **Access:** Argus's Entra app has Reader on the resource group, which includes running log queries
   (`Microsoft.OperationalInsights/workspaces/query/*/read`); no other role is needed.
 - **Cost:** both workspaces are capped (0.1 + 0.05 GB a day, at most 4.5 GB a month), inside the billing account's free 5 GB a month,

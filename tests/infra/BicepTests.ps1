@@ -308,6 +308,18 @@ Describe 'INFRA-09 / OWN-02 container app on Consumption, scale to zero' {
         $ing.targetPort | Should -Be 8080
     }
 
+    It 'sets the port in one place only: ASPNETCORE_HTTP_PORTS in the image, no ASPNETCORE_URLS or port variable in the container app' {
+        # Both at once made Kestrel log "Overriding HTTP_PORTS ... Binding to values defined by URLS instead" at every start.
+        $api = Single 'Microsoft.App/containerApps' 'the API'
+        $names = @($api.properties.template.containers[0].env | ForEach-Object name)
+        $names | Should -Not -Contain 'ASPNETCORE_URLS'
+        $names | Should -Not -Contain 'ASPNETCORE_HTTP_PORTS'
+        $names | Should -Not -Contain 'ASPNETCORE_HTTPS_PORTS'
+        $docker = Get-Content (Join-Path $PSScriptRoot '..' '..' 'src' 'Lifestream.Api' 'Dockerfile') -Raw
+        ([regex]::Matches($docker, '(?m)^ENV ASPNETCORE_HTTP_PORTS=8080\s*$')).Count | Should -Be 1
+        $docker | Should -Not -Match 'ASPNETCORE_URLS'
+    }
+
     It 'configures a monthly budget of 1 with an alert at 50 percent to the owner' {
         $b = Single 'Microsoft.Consumption/budgets' 'the budget'
         $script:Template.parameters.budgetAmount.defaultValue | Should -Be 1

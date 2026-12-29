@@ -29,6 +29,7 @@ LABEL org.opencontainers.image.title="lifestream-api"
 WORKDIR /app
 COPY --from=build /app .
 
+# The one place the port is set: the container app's targetPort and probe use 8080 and set no other port variable.
 ENV ASPNETCORE_HTTP_PORTS=8080
 # No profile-guided re-optimisation: it instruments the code that is still compiled at run time to collect a profile, which a process
 # that lives for minutes never gets to use. Measured with the ReadyToRun image at a quarter of a processor (2026-11-20, 3 and 4 starts):

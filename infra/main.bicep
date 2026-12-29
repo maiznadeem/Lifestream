@@ -372,8 +372,9 @@ resource api 'Microsoft.App/containerApps@2025-01-01' = {
           // tests/infra/BicepTests.ps1 redoes this sum from the values below and fails when they leave the grant.
           // (With minReplicas 1 the size is paid around the clock: 0.5 vCPU would cost about 10 USD a month idle, 0.25 about 4.)
           resources: { cpu: json('0.5'), memory: '1Gi' }
+          // The port is set once, in the image (ASPNETCORE_HTTP_PORTS=8080 in src/Lifestream.Api/Dockerfile). ASPNETCORE_URLS here made
+          // Kestrel warn at every start that it overrode HTTP_PORTS.
           env: [
-            { name: 'ASPNETCORE_URLS', value: 'http://+:8080' }
             { name: 'ASPNETCORE_ENVIRONMENT', value: 'Production' }
             // System-assigned identity: no user, no password, no key anywhere in this string.
             { name: 'ConnectionStrings__Lifestream', value: sqlConnectionBase }
