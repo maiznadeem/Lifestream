@@ -78,11 +78,23 @@ test('replaces a path segment that is not a word or an id', async () => {
 });
 
 test('health checks are debug, a 5xx is an error, and a failed fetch is a logged 502', async () => {
-    assert.equal(JSON.parse((await run('https://api.lifestream.himaiz.com/readyz', { status: 503 })).lines[0]).level, 'debug');
+    assert.equal(JSON.parse((await run('https://api.lifestream.himaiz.com/readyz')).lines[0]).level, 'debug');
+    assert.equal(JSON.parse((await run('https://api.lifestream.himaiz.com/healthz')).lines[0]).level, 'debug');
+    assert.equal(JSON.parse((await run('https://api.lifestream.himaiz.com/healthz', { status: 503 })).lines[0]).level, 'error');
+    assert.equal(JSON.parse((await run('https://api.lifestream.himaiz.com/readyz', { status: 500 })).lines[0]).level, 'error');
     assert.equal(JSON.parse((await run('https://api.lifestream.himaiz.com/api/v1/donors', { status: 500 })).lines[0]).level, 'error');
     const failed = await run('https://api.lifestream.himaiz.com/api/v1/donors', { fail: true });
     assert.equal(failed.response.status, 502);
     const line = JSON.parse(failed.lines[0]);
     assert.equal(line.status, 502);
     assert.equal(line.level, 'error');
+});
+
+test('a /readyz 503 (the database waking) is an info line with event waking, not hidden at debug', async () => {
+    const line = JSON.parse((await run('https://api.lifestream.himaiz.com/readyz', { status: 503 })).lines[0]);
+    assert.equal(line.level, 'info');
+    assert.equal(line.event, 'waking');
+    assert.equal(line.msg, 'GET /readyz 503');
+    assert.equal(JSON.parse((await run('https://api.lifestream.himaiz.com/readyz')).lines[0]).event, 'request');
+    assert.equal(JSON.parse((await run('https://api.lifestream.himaiz.com/api/v1/donors', { status: 503 })).lines[0]).event, 'request');
 });

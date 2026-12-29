@@ -24,4 +24,29 @@ public sealed class HealthTests : IClassFixture<WebApplicationFactory<Program>>
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }
+
+    // The container's Data Protection key ring lives in its home folder and is lost at every restart, which is harmless only while
+    // nothing protects data with it. Its two start-up warnings are filtered on that basis; this fails as soon as that stops being true.
+    [Fact]
+    public void DataProtection_IsUnused_AndItsStartupWarningsAreFiltered()
+    {
+        var configuration = _factory.Services.GetRequiredService<IConfiguration>();
+        Assert.Equal("Error", configuration["Logging:LogLevel:Microsoft.AspNetCore.DataProtection"]);
+
+        var root = new DirectoryInfo(AppContext.BaseDirectory);
+        while (root is not null && !File.Exists(Path.Combine(root.FullName, "Lifestream.slnx")))
+        {
+            root = root.Parent;
+        }
+
+        Assert.NotNull(root);
+        string[] users = ["IDataProtect", "AddDataProtection", "AddCookie", "Antiforgery", "AddSession", "AddDefaultTokenProviders", "ITimeLimitedDataProtector"];
+        var api = Path.Combine(root.FullName, "src", "Lifestream.Api");
+        var files = Directory.EnumerateFiles(api, "*.cs", SearchOption.AllDirectories)
+            .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}") && !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}"))
+            .ToList();
+        Assert.NotEmpty(files);
+        var found = files.SelectMany(f => users.Where(File.ReadAllText(f).Contains).Select(u => $"{Path.GetRelativePath(api, f)}: {u}")).ToList();
+        Assert.Empty(found);
+    }
 }

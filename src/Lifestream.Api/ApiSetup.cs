@@ -121,6 +121,11 @@ public static class ApiSetup
         services.AddSingleton<PhotoProcessor>();
         services.AddSingleton<ClinicSchedule>();
 
+        // AddAuthentication also registers ASP.NET Core Data Protection, whose key ring is created at start-up in the container's home folder
+        // and lost with the container. Nothing here uses it: sign-in is bearer tokens plus refresh-token rows, with no cookie, antiforgery
+        // or emailed reset token. So its two start-up warnings (keys not persisted, no XML encryptor) are filtered in appsettings.json
+        // ("Microsoft.AspNetCore.DataProtection": "Error"), and HealthTests.DataProtection_IsUnused_AndItsStartupWarningsAreFiltered fails if
+        // anything starts to use it; persist and protect the keys before that.
         services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer();
         services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme)
             .Configure<TokenService, IMemoryCache, TimeProvider>((o, tokens, cache, time) =>

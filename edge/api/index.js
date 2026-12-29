@@ -51,9 +51,17 @@ function routeOf(pathname) {
     return route.length > 120 ? route.slice(0, 120) : route;
 }
 
+// Health routes answered 2xx are debug (the app polls them). /readyz 503 is the free database waking (42 to 58 s after its 15-minute
+// pause, by design): an info line with event 'waking', so a wake is visible and a database that never wakes shows as a long run of them.
+// Any other 5xx, on any route, is an error.
 function levelOf(route, status) {
-    if (route === '/healthz' || route === '/readyz') return 'debug';
+    if (route === '/readyz' && status === 503) return 'info';
+    if ((route === '/healthz' || route === '/readyz') && status < 500) return 'debug';
     return status >= 500 ? 'error' : 'info';
+}
+
+function eventOf(route, status) {
+    return route === '/readyz' && status === 503 ? 'waking' : 'request';
 }
 
 function log(method, pathname, status, ray, ms) {
@@ -63,7 +71,7 @@ function log(method, pathname, status, ray, ms) {
         level: levelOf(route, status),
         app: 'lifestream',
         part: 'edge',
-        event: 'request',
+        event: eventOf(route, status),
         ...(ray ? { ray } : {}),
         msg: `${method} ${route} ${status}`,
         method,
